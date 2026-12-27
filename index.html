@@ -494,7 +494,6 @@ sw.addEventListener('controllerchange',()=>{if(had)$('fresh').hidden=false;had=t
 sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-seen>6e5){seen=Date.now();r.update().catch(()=>{})}})).catch(()=>{});
 $('fresh-no').onclick=()=>$('fresh').hidden=true;
 $('fresh-go').onclick=async()=>{$('fresh-go').disabled=true;$('fresh-go').textContent='Refreshing…';await chain;while(busy)await new Promise(k=>setTimeout(k,100));location.reload()}}
-if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>had&&toast('There’s a new version of the app.',async()=>location.reload(),'Refresh','Refreshing…'));navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
 </body>
