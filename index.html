@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>My closet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' blob: data:;font-src 'self';connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="description" content="Organise your clothes, outfits and wishlist. Works offline and stays on your device.">
+<meta name="theme-color" content="#12303a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Closet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(figtree-400.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(figtree-500.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(figtree-600.woff2) format('woff2')}
+@font-face{font-family:Marcellus;font-display:swap;src:url(marcellus-400.woff2) format('woff2')}
+/* Pond at dusk: ink-green ground, pearl text, jade buttons, one pale lotus. Every colour comes from five the person can change */
+:root{color-scheme:dark;--bg:#0b1213;--panel:#16252a;--ink:#f4f0e6;--jade:#a9d0b6;--head:#12303a;--line:#3f4c4f;--soft:#b9bab4;--deep:#0c1512;--link:#a9d0b6;--onhead:#f4f0e6;--softhead:#d0d2cb;--headline:#35505a;--pad:#4a7672;--pad2:#2f555a;--bad:#ffb3c4;--onbad:#2b0a14}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+main,.in{max-width:1240px;margin:auto;padding-inline:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:8px 18px;background:var(--panel)}
+.go{background:var(--jade);color:var(--deep);font-weight:600}
+input,select,textarea{width:100%;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+a{color:var(--link)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:relative;overflow:hidden;background:var(--head);color:var(--onhead);border-radius:0 0 28px 28px}
+header .in{position:relative;padding-block:calc(22px + env(safe-area-inset-top,0px)) 16px;min-height:150px}
+header.own{color:#f6f3ec;--softhead:#e2e0d8;background-size:cover;background-position:center}header.own svg{display:none}
+#line{margin:6px 0 0;max-width:20em}#line:empty{display:none}
+#cust{margin-top:10px;background:var(--bg);color:var(--ink);font-size:15px;padding:6px 16px}
+header svg{position:absolute;right:-20px;top:0;height:100%;width:300px}
+h1{font-size:clamp(32px,8vw,46px);max-width:7em}
+#sum{margin:6px 0 0;color:var(--softhead);max-width:15em}
+</style>
+<header>
+<svg viewBox="0 0 300 150" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs><linearGradient id="lg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#dfe3d2"/></linearGradient><linearGradient id="lg2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dbe2d3"/><stop offset="1" stop-color="#8fa898"/></linearGradient>
+<path id="petal" d="M0 0C-17-20-14-52 0-72C14-52 17-20 0 0Z"/></defs>
+<g fill="none" stroke="var(--headline)" stroke-width="1.5"><ellipse cx="190" cy="122" rx="112" ry="25"/><ellipse cx="190" cy="122" rx="150" ry="37"/><ellipse cx="190" cy="122" rx="190" ry="50"/></g>
+<path d="M112 122a78 17 0 1 0 156 0a78 17 0 0 0-70-16.900l-8 16.900l-14-16.700a78 17 0 0 0-64 16.700Z" fill="var(--pad)"/>
+<path d="M118 126a72 13 0 0 0 144 0a72 9 0 0 1-144 0Z" fill="var(--pad2)"/>
+<path d="M24 142a40 9 0 1 1 80 0a40 9 0 1 1-80 0Z" fill="var(--pad2)"/>
+<g transform="translate(190 118)"><g fill="url(#lg2)"><use href="#petal" transform="rotate(-62)"/><use href="#petal" transform="rotate(62)"/><use href="#petal" transform="rotate(-24)scale(1.1)"/><use href="#petal" transform="rotate(24)scale(1.1)"/></g>
+<g fill="url(#lg1)"><use href="#petal" transform="rotate(-78)scale(.9)"/><use href="#petal" transform="rotate(78)scale(.9)"/><use href="#petal" transform="rotate(-42)"/><use href="#petal" transform="rotate(42)"/><use href="#petal" transform="scale(1.12)"/><use href="#petal" transform="rotate(-20)scale(.78)"/><use href="#petal" transform="rotate(20)scale(.78)"/></g></g>
+</svg>
+<div class="in"><h1 id="title">My closet</h1><p id="line"></p><p id="sum">Opening your closet…</p><button id="cust" hidden>Customise</button></div>
+</header>
+
+<style>
+main{padding-top:16px}
+#inst{background:var(--panel);border-radius:20px;padding:14px 16px;margin-bottom:14px}#inst p{margin:0 0 10px}
+.seg{display:flex;flex-wrap:wrap;background:var(--panel);border-radius:26px;padding:4px;gap:2px}
+.seg button{flex:1 0 auto;padding:6px 14px;font-size:15px;background:none;border-radius:20px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.row{display:flex;gap:8px;overflow-x:auto;margin:12px -16px;padding:4px 16px;scrollbar-width:none}
+.row button{flex:none;font-size:15px;padding:6px 14px;border:1px solid var(--line);background:none}
+.row .none:not([aria-pressed=true]){color:var(--soft);border-style:dashed}
+.row [aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:var(--deep);font-weight:600}
+.pick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pick3 select{padding-inline:8px;font-size:16px}
+#q{margin-bottom:8px}
+h2{font-size:25px;margin:26px 0 12px}
+h2 span{color:var(--soft);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 12px;align-items:start}
+.card{display:block;text-align:start;background:none;padding:0;border-radius:16px;width:100%}
+.ph{display:block;position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:var(--panel)}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.ph em{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;font:22px/1.2 Marcellus,Georgia,serif;color:var(--soft)}
+.ph i{position:absolute;left:8px;bottom:8px;background:var(--bg);font-style:normal;font-size:13px;padding:3px 10px;border-radius:12px}
+.card b{display:block;font-weight:600;line-height:1.25;margin-top:8px}
+.card small,.sm{font-size:14px;color:var(--soft);display:block}
+.msg{padding:28px 0;color:var(--soft);max-width:34em}
+.lead{color:var(--soft);margin:0 0 16px;max-width:36em}
+#wish .strip{height:220px;grid-template-rows:220px}
+.wide{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.tile{background:var(--panel);border-radius:20px;padding:16px;overflow:hidden}
+.tile h3{font-size:22px;margin-bottom:4px}.tile p{margin:6px 0 12px;overflow-wrap:anywhere}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;height:150px;grid-template-rows:150px;margin:-16px -16px 14px}
+.strip img,.strip span{width:100%;height:100%;object-fit:cover;background:var(--line);display:grid;place-items:center;font-size:13px;text-align:center}
+.sq{display:flex;flex-wrap:wrap;height:auto}.sq>*{flex:1 1 var(--w);height:120px!important;width:0!important}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{background:var(--line)}.acts .go{background:var(--jade)}
+.acts a{display:inline-flex;align-items:center;min-height:44px;background:var(--jade);color:var(--deep);font-weight:600;text-decoration:none;border-radius:22px;padding:8px 18px}
+.board{background:var(--head);color:var(--onhead)}.board .sm{color:var(--softhead)}.board .acts button{background:var(--headline);color:var(--onhead)}
+</style>
+<main>
+<div id="inst" hidden><p></p><div class="acts"><button class="go" id="inst-go" hidden>Install</button><button id="inst-no">Got it</button></div></div>
+<div class="seg" id="stage" role="group" aria-label="Good for"></div>
+<section id="v-closet">
+<h2 style="position:absolute;left:-999em">Closet</h2>
+<div class="row" id="types" role="group" aria-label="Type"></div>
+<input id="q" type="search" placeholder="Search name, brand, colour, material, tag" aria-label="Search your closet">
+<div class="pick3">
+<select id="season" aria-label="Season"><option value="">Season</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select>
+<select id="show" aria-label="Which pieces"><option value="">All pieces</option><option value="wear">In use</option><option value="box">Boxed</option><option value="decide">Deciding</option><option value="go">Letting go</option></select>
+<select id="sort" aria-label="Sort"><option value="type">By type</option><option value="new">Newest</option><option value="least">Least worn</option></select>
+</div>
+<div id="grid"></div>
+</section>
+<section id="v-outfits" hidden><h2>Outfits</h2><p class="lead">Put pieces together once, then stop thinking about it.</p><div class="wide" id="outfits"></div></section>
+<section id="v-boards" hidden><h2>Pinterest boards</h2><p class="lead">In Pinterest, open a board, tap share, copy the link and paste it here.</p><div class="wide" id="boards"></div></section>
+<section id="v-wish" hidden><h2>Wishlist</h2><p class="lead">When something arrives, tap “I got it” and it moves into your closet.</p><div class="wide" id="wish"></div></section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav div{display:flex;max-width:560px;margin:auto}
+nav button{flex:1;background:none;padding:4px;font-size:14px;min-height:54px;border-radius:14px;color:var(--soft)}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{color:var(--link);font-weight:600}
+#add{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:6;min-height:52px;border-radius:26px;padding-inline:22px;box-shadow:0 6px 20px #0009}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(144px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;z-index:9;min-height:52px}
+#toast span{flex:1}#toast button{background:var(--bg);color:var(--ink)}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:100%;height:100%;margin:0 auto;overflow-y:auto}
+dialog::backdrop{background:#000b}
+@media(min-width:620px){dialog{height:auto;max-height:92%;margin:auto;border-radius:24px}}
+.top{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;z-index:2}
+.top h2{margin:0;font-size:26px}
+.f{padding:4px 16px 24px;display:grid;gap:16px}
+.f label.l,.f legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+.f fieldset{border:0;margin:0;padding:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;min-height:0}
+.chips span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:22px;border:1px solid var(--line)}
+.chips :checked+span{background:var(--jade);border-color:var(--jade);color:var(--deep);font-weight:600}
+.chips :focus-visible+span{outline:3px solid var(--link);outline-offset:2px}
+.photo{display:flex;gap:14px;align-items:center}
+.photo .ph{width:128px;flex:none}
+#i-file,.hide{position:absolute;width:1px;min-height:1px;height:1px;opacity:0;padding:0}
+.up{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:22px;background:var(--line);cursor:pointer}
+:focus-visible+.up{outline:3px solid var(--link);outline-offset:2px}:disabled+.up{display:none}
+.end{position:sticky;bottom:0;background:var(--bg);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+.end .go{flex:1}
+.del{color:var(--bad)}
+.new{display:flex;gap:8px;margin-top:10px}.new input{flex:1}.new button{flex:none;background:var(--line)}
+.lay{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.lay .ph{width:48px;aspect-ratio:1;flex:none;border-radius:10px}.lay .ph em{font-size:13px;padding:2px}.lay>span:nth-child(2),.lay>input{flex:1;line-height:1.25}
+.lay button{flex:none;width:44px;padding:0;display:grid;place-items:center}.lay button:disabled{opacity:.3}.lay svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lay .sure{width:auto;padding:0 12px;background:var(--bad);color:var(--onbad)}
+#o-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:46vh;overflow-y:auto}
+#o-picks button{padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;overflow:hidden;border:3px solid transparent;font-size:13px;line-height:1.2;padding-bottom:6px}
+#o-picks .ph{border-radius:0;aspect-ratio:1;width:100%}#o-picks em{font-size:13px;padding:4px}
+#o-picks [aria-pressed=true]{border-color:var(--jade);background:var(--jade);color:var(--deep)}
+#s-schemes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+#s-schemes button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border-radius:14px;border:2px solid transparent;font-size:15px;line-height:1.2;text-align:start}
+#s-schemes [aria-pressed=true]{outline:3px solid var(--link);outline-offset:2px}
+#s-schemes i{display:flex;gap:5px}#s-schemes u{width:20px;height:20px;border-radius:50%;border:1px solid #8888}
+.col{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.col span{flex:1}
+.col input{flex:none;width:64px;padding:4px;cursor:pointer}
+.err{color:var(--bad);margin:0}
+</style>
+<button id="add" class="go">Add a piece</button>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<nav aria-label="Sections"><div>
+<button data-v="closet"><svg viewBox="0 0 24 24"><path d="M12 9V7.500a2 2 0 1 0-2-2M12 9l9 6.500c.8.600.4 2-.7 2H3.700c-1.100 0-1.500-1.400-.7-2Z"/></svg>Closet</button>
+<button data-v="outfits"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v3h10V9l2 1 2-4-5-3c-1 2-7 2-8 0ZM7 12l-2 9h14l-2-9"/></svg>Outfits</button>
+<button data-v="boards"><svg viewBox="0 0 24 24"><path d="M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z"/></svg>Boards</button>
+<button data-v="wish"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11Z"/></svg>Wishlist</button>
+</div></nav>
+
+<dialog id="d-item" aria-labelledby="i-head"><form novalidate>
+<div class="top"><h2 id="i-head">Add a piece</h2><button type="button" data-x>Close</button></div>
+<div class="f">
+<div class="photo"><span class="ph" id="i-ph"></span><div><input id="i-file" type="file" accept="image/*"><label class="up" for="i-file">Choose photo</label><span class="sm" id="i-up"></span></div></div>
+<div><label class="l" for="i-name">Name</label><input id="i-name" autocomplete="off" placeholder="Navy linen shirt"></div>
+<div class="two" style="align-items:start"><div><label class="l" for="i-cat">Type</label><select id="i-cat"></select></div>
+<div><label class="l" for="i-status">Where it is</label><select id="i-status"><option value="wear">In use</option><option value="box">Boxed for later</option><option value="decide">Deciding</option><option value="go">Letting go</option><option value="wish">Wishlist</option></select></div></div>
+<div class="new" id="i-nt" hidden><input id="i-ntn" aria-label="New type name" placeholder="Name the new type" autocomplete="off"><button type="button">Add</button></div>
+<fieldset><legend>Good for</legend><div class="chips" id="i-stage"></div><div class="new"><input id="i-nsn" aria-label="New category name" placeholder="Add your own, such as Holiday" autocomplete="off"><button type="button">Add</button></div></fieldset>
+<fieldset><legend>Seasons</legend><div class="chips" id="i-seasons"></div><span class="sm">Leave blank for all year.</span></fieldset>
+<div class="two"><div><label class="l" for="i-brand">Brand</label><input id="i-brand" autocomplete="off"></div><div><label class="l" for="i-size">Size</label><input id="i-size" autocomplete="off"></div>
+<div><label class="l" for="i-colour">Colour</label><input id="i-colour" autocomplete="off"></div><div><label class="l" for="i-fabric">Material</label><input id="i-fabric" autocomplete="off" placeholder="100% linen"></div></div>
+<div><label class="l" for="i-tags">Your own tags</label><input id="i-tags" autocomplete="off" placeholder="work, comfy, needs mending"><span class="sm">Separate with commas. Search finds them.</span></div>
+<div class="two"><div><label class="l" for="i-price">Price</label><input id="i-price" autocomplete="off" placeholder="£30"></div><div><label class="l" for="i-link">Link</label><input id="i-link" autocomplete="off" inputmode="url" placeholder="Paste a link"></div></div>
+<div><label class="l" for="i-note">Notes</label><textarea id="i-note" rows="3"></textarea></div>
+<div id="i-more"><p class="sm" id="i-wears" style="margin:0 0 8px"></p><div class="acts"><button type="button" id="i-wore">Wore it today</button><a id="i-open" target="_blank" rel="noopener">Open link</a><button type="button" class="del" data-del>Remove</button></div></div>
+<p class="err" role="alert" hidden></p></div>
+<div class="end"><button class="go">Save</button></div></form></dialog>
+
+<dialog id="d-outfit" aria-labelledby="o-head"><form novalidate>
+<div class="top"><h2 id="o-head">New outfit</h2><button type="button" data-x>Close</button></div>
+<div class="f">
+<div><label class="l" for="o-name">Name</label><input id="o-name" autocomplete="off" placeholder="Rainy Monday"></div>
+<fieldset><legend>Good for</legend><div class="chips" id="o-stage"></div></fieldset>
+<div><label class="l" for="o-find">Pieces, <span id="o-n">0</span> chosen</label><span class="sm">Pick as many as you like, including several of one type.</span><div class="row" id="o-types" role="group" aria-label="Type" style="margin-block:4px"></div><input id="o-find" type="search" placeholder="Find a piece" style="margin-bottom:8px"><div id="o-picks"></div></div>
+<div id="o-order"><b>Layering order</b><span class="sm">Closest to your skin first. Use the arrows to move a piece.</span><div id="o-lay"></div></div>
+<div><label class="l" for="o-link">Inspiration link</label><input id="o-link" autocomplete="off" inputmode="url" placeholder="Paste a pin or board link"></div>
+<div><label class="l" for="o-note">Notes</label><textarea id="o-note" rows="2"></textarea></div>
+<div class="acts"><button type="button" class="del" data-del>Remove</button></div>
+<p class="err" role="alert" hidden></p></div>
+<div class="end"><button class="go">Save</button></div></form></dialog>
+
+<dialog id="d-set" aria-labelledby="s-head"><form novalidate>
+<div class="top"><h2 id="s-head">Customise</h2><button type="button" class="go" data-x>Done</button></div>
+<div class="f"><p class="sm" id="s-msg" role="status" style="margin:0">Changes save as you go.</p>
+<div><label class="l" for="s-title">Closet name</label><input id="s-title" maxlength="40" autocomplete="off"></div>
+<div><label class="l" for="s-line">Line underneath</label><input id="s-line" maxlength="80" autocomplete="off" placeholder="Dark, simple, one glowing thing"></div>
+<div><b>Header picture</b><div class="acts" style="margin-top:8px"><input id="s-file" class="hide" type="file" accept="image/*"><label class="up" for="s-file">Choose picture</label><button type="button" id="s-lotus">Use the lotus</button></div></div>
+<div><b>Colours</b><span class="sm">Start with a scheme, then change any part of it.</span><div id="s-schemes" role="group" aria-label="Colour schemes"></div><div id="s-colours"></div><p class="sm" id="s-read" role="status" style="margin:6px 0 0"></p></div>
+<div><b>Good for</b><span class="sm">Tap a name to rename it.</span><div id="s-stages"></div><div class="new"><input id="s-ns" aria-label="New Good for category" placeholder="New, such as Holiday" autocomplete="off"><button type="button">Add</button></div></div>
+<div><b>Types of clothes</b><span class="sm">These are the headings in your closet, in this order.</span><div id="s-types"></div><div class="new"><input id="s-nt" aria-label="New type" placeholder="New, such as Tights" autocomplete="off"><button type="button">Add</button></div></div>
+<div id="s-save"><b>Backup</b><span class="sm" id="s-last"></span><div class="acts" style="margin-top:8px"><button type="button" id="s-back">Save a backup</button><input id="s-rest" class="hide" type="file" accept=".html,text/html"><label class="up" for="s-rest">Restore from a file</label></div>
+<div id="s-found" hidden><p id="s-what" style="margin:12px 0 8px"></p><div class="acts"><button type="button" class="go" id="s-yes">Restore it</button><button type="button" id="s-no">Cancel</button></div></div></div>
+</div></form></dialog>
+
+<dialog id="d-board" aria-labelledby="b-head"><form novalidate>
+<div class="top"><h2 id="b-head">Add a board</h2><button type="button" data-x>Close</button></div>
+<div class="f">
+<div><label class="l" for="b-link">Link</label><input id="b-link" autocomplete="off" inputmode="url" placeholder="https://pin.it/…"></div>
+<div><label class="l" for="b-name">Name</label><input id="b-name" autocomplete="off" placeholder="Autumn layers"></div>
+<div><label class="l" for="b-note">What it’s for</label><textarea id="b-note" rows="3"></textarea></div>
+<div class="acts"><button type="button" class="del" data-del>Remove</button></div>
+<p class="err" role="alert" hidden></p></div>
+<div class="end"><button class="go">Save</button></div></form></dialog>
+
+<script>
+{
+// Everything lives in this browser's own storage. Nothing is sent anywhere.
+const LOCAL=(()=>{
+  const docs=new Map(),urls=new Map(),subs=new Set();let idb=null;
+  const bc=window.BroadcastChannel?new BroadcastChannel('closet-organiser'):null;
+  const bad=e=>{const x=new Error(e?.message||'storage');x.code=e?.name==='QuotaExceededError'?'quota_exceeded':'storage';return x};
+  const tx=(store,f)=>new Promise((ok,no)=>{let t;try{t=idb.transaction(store,'readwrite');f(t)}catch(e){no(bad(e));return}t.oncomplete=()=>ok();t.onabort=t.onerror=()=>no(bad(t.error))});
+  const all=(store,m)=>new Promise((ok,no)=>{const r=idb.transaction(store).objectStore(store)[m]();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(bad(r.error))});
+  const copy=v=>JSON.parse(JSON.stringify(v));
+  const snap=p=>({id:p.slice(p.indexOf('/')+1),exists:docs.has(p),data:()=>copy(docs.get(p)||{}),metadata:{fromCache:false}});
+  const fire=ps=>{for(const s of[...subs])if(ps.some(p=>p===s.p||p.startsWith(s.p+'/')))s.go()};
+  const sub=(p,go)=>{const s={p,go};subs.add(s);queueMicrotask(go);return()=>subs.delete(s)};
+  async function load(){const keys=await all('docs','getAllKeys'),vals=await all('docs','getAll');docs.clear();keys.forEach((k,i)=>docs.set(k,vals[i]));
+    const pics=await all('photos','getAll'),live=new Set(pics.map(p=>p.id));for(const p of pics)if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.blob));
+    for(const[i,u]of urls)if(!live.has(i)){URL.revokeObjectURL(u);urls.delete(i)}return pics}
+  const ready=new Promise((ok,no)=>{if(!window.indexedDB){no(bad());return}const r=indexedDB.open('closet-organiser',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('docs');r.result.createObjectStore('photos',{keyPath:'id'})};
+    r.onsuccess=()=>{idb=r.result;idb.onversionchange=()=>idb.close();ok()};r.onerror=()=>no(bad(r.error))}).then(load).then(async pics=>{
+      const used=new Set([...docs.values()].flatMap(d=>[d.asset,d.pic])),old=pics.filter(p=>!used.has(p.id)&&Date.now()-p.at>864e5);
+      if(old.length)await tx('photos',t=>old.forEach(p=>t.objectStore('photos').delete(p.id))).catch(()=>{})});
+  ready.catch(()=>{});
+  if(bc)bc.onmessage=async e=>{await load().catch(()=>{});fire(e.data)};
+  const write=async list=>{await tx('docs',t=>{const s=t.objectStore('docs');for(const[p,v]of list)v===null?s.delete(p):s.put(copy(v),p)});
+    for(const[p,v]of list)v===null?docs.delete(p):docs.set(p,copy(v));const ps=list.map(l=>l[0]);fire(ps);bc?.postMessage(ps)};
+  const uid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,'0')).join('');
+  const doc=p=>({id:p.slice(p.indexOf('/')+1),set:v=>write([[p,v]]),update:v=>write([[p,{...docs.get(p),...v}]]),delete:()=>write([[p,null]]),onSnapshot:f=>sub(p,()=>f(snap(p)))});
+  const db={doc,write,collection:k=>({doc:i=>doc(k+'/'+(i||uid())),onSnapshot:f=>sub(k,()=>{const d=[...docs.keys()].filter(p=>p.startsWith(k+'/')).map(snap);f({docs:d,size:d.length,metadata:{fromCache:false}})})})};
+  const upload=async blob=>{const id=uid();await tx('photos',t=>t.objectStore('photos').put({id,blob,at:Date.now()}));urls.set(id,URL.createObjectURL(blob));return{id}};
+  return{ready,db,upload,url:i=>urls.get(i)||''}
+})();
+const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DEF={types:[['Undergarments'],['Base layers'],['Tops'],['Knits'],['Dresses'],['Bottoms'],['Coats','Outerwear'],['Scarves'],['Headgear'],['Gloves'],['Jewellery'],['Shoes'],['Bags'],['Nightwear and underwear','Nightwear'],['Swimwear']],
+ stages:[['Everyday'],['Work'],['Event'],['Outdoorsy']]};
+const defs=k=>DEF[k].map(([id,name])=>({id,name:name||id})),SEASONS=['Spring','Summer','Autumn','Winter'];
+let cfg={title:'My closet',line:'',pic:'',types:defs('types'),stages:defs('stages')},cfgReady=false,chain=Promise.resolve();
+const SCHEMES=[['Pond at dusk','#0b1213','#16252a','#f4f0e6','#a9d0b6','#12303a'],['Black lacquer','#0c0b0d','#1d1b20','#f3efea','#d9dde4','#541a27'],['Snowdrop','#f5f6ef','#e4eadd','#1d2a22','#3f6b50','#c9d9c4'],['Lily pond','#eef3f7','#dbe5ee','#14243a','#24487a','#bcd0e2'],['Unicorn tapestry','#1a130d','#2d2218','#f3e9d6','#d0aa5c','#3b4420'],['Plum','#1a111d','#2a1c2e','#f6efe9','#a5d3b1','#5c2440']];
+const PARTS=[['bg','Background'],['panel','Cards and boxes'],['ink','Text'],['accent','Buttons'],['head','Header and boards']],scheme=a=>Object.fromEntries(PARTS.map(([k],i)=>[k,a[i+1]]));
+const hexes=c=>c&&PARTS.every(([k])=>/^#[0-9a-f]{6}$/i.test(c[k]||''))?Object.fromEntries(PARTS.map(([k])=>[k,c[k].toLowerCase()])):null;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const lum=h=>rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0),gap=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+const over=b=>gap('#f6f3ec',b)>gap('#0c1512',b)?'#f6f3ec':'#0c1512';
+let T=scheme(SCHEMES[0]);
+function paint(c){T=c;const dark=lum(c.bg)<.2,oh=gap(c.ink,c.head)>=4.5?c.ink:over(c.head),st=document.documentElement.style;
+  const quiet=(f,b)=>{for(let t=.3;t>0;t-=.05){const m=mix(f,b,t);if(gap(m,b)>=4.6)return m}return f},bad=dark?'#ffb3c4':'#9c1c3c';
+  const v={bg:c.bg,panel:c.panel,ink:c.ink,jade:c.accent,head:c.head,line:mix(c.panel,c.ink,.16),soft:quiet(c.ink,gap(c.ink,c.bg)<gap(c.ink,c.panel)?c.bg:c.panel),deep:over(c.accent),link:gap(c.accent,c.bg)>=4.5&&gap(c.accent,c.panel)>=3?c.accent:c.ink,onhead:oh,softhead:quiet(oh,c.head),headline:mix(c.head,oh,.16),pad:mix(c.head,c.accent,.42),pad2:mix(c.head,c.accent,.24),bad,onbad:over(bad)};
+  for(const k in v)st.setProperty('--'+k,v[k]);st.colorScheme=dark?'dark':'light';document.querySelector('meta[name=theme-color]').content=c.head}
+try{const c=hexes(JSON.parse(localStorage.getItem('closet-colours')));if(c)paint(c)}catch{}
+const STATUS={box:'Boxed',decide:'Deciding',go:'Letting go'};
+const NAMES={item:'items',outfit:'outfits',board:'boards'};
+const ADD={closet:'Add a piece',outfits:'New outfit',boards:'Add a board',wish:'Add a wish'};
+let db=null,assets=null,ready=false,undo=null,undoMsg='',timer,cur=null,photo=null,picks=[],pt='',busy=false,failed='';
+let S={tab:'closet',stage:'',type:''};
+const D={items:[],outfits:[],boards:[]};
+const label=(k,id)=>cfg[k].find(c=>c.id===id)?.name||'',catOf=d=>label('types',d.cat)?d.cat:'?',rank=d=>{const i=cfg.types.findIndex(t=>t.id===d.cat);return i<0?99:i};
+const ICON={up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
+
+const src=d=>LOCAL.url(d.asset);
+const pic=d=>src(d)?`<img src="${src(d)}" alt="" loading="lazy">`:`<em>${esc(d.name)}</em>`;
+const link=s=>{const m=String(s||'').match(/(?:https?:\/\/|www\.|pin\.it\/)\S+/i);return m?m[0].replace(/^http:/i,'https:').replace(/^(?!https:)/i,'https://'):''};
+const arr=v=>Array.isArray(v)?v:[];
+const today=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const nice=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const press=(box,v)=>all('button',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));
+
+const chips=(box,pre,list)=>$(box).innerHTML=list.map((c,i)=>`<label><input type="checkbox" id="${pre}-${i}" value="${esc(c.id)}"><span>${esc(c.name)}</span></label>`).join('');
+const getC=b=>all(':checked',$(b)).map(e=>e.value),setC=(b,v)=>all('input',$(b)).forEach(e=>e.checked=arr(v).includes(e.value));
+chips('i-seasons','ie',SEASONS.map(s=>({id:s,name:s})));
+function dress(){ // everything that follows the person's own categories, colours and header
+  if(cfgReady||cfg.colours){const c=cfg.colours||scheme(SCHEMES[0]);paint(c);try{localStorage.setItem('closet-colours',JSON.stringify(c))}catch{}}
+  $('title').textContent=cfg.title||'My closet';$('line').textContent=cfg.line||'';
+  const p=LOCAL.url(cfg.pic),h=document.querySelector('header');h.className=p?'own':'';h.style.backgroundImage=p?`linear-gradient(90deg,#070b0ce0,#070b0c66),url("${p}")`:'';
+  $('stage').innerHTML=[{id:'',name:'All'},...cfg.stages].map(c=>`<button data-k="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  for(const[b,p]of[['i-stage','is'],['o-stage','os']]){const v=getC(b);chips(b,p,cfg.stages);setC(b,v)}
+  const v=$('i-cat').value;$('i-cat').innerHTML=[...cfg.types,{id:'',name:'Unsorted'},{id:'+',name:'New type…'}].map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('i-cat').value=v;
+  if(S.stage&&!label('stages',S.stage))S.stage='';if(S.type&&S.type!=='?'&&!label('types',S.type))S.type='';
+}
+dress();
+
+function card(d){return `<button class="card" data-item="${esc(d.id)}"><span class="ph">${pic(d)}${STATUS[d.status]?`<i>${STATUS[d.status]}</i>`:''}</span><b>${esc(d.name)}</b><small>${esc([d.brand,d.size].filter(Boolean).join(', '))}</small></button>`}
+function draw(){
+  all('main>section').forEach(s=>s.hidden=s.id!=='v-'+S.tab);
+  all('nav button').forEach(b=>b.dataset.v===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('stage').hidden=S.tab!=='closet'&&S.tab!=='outfits';$('cust').hidden=!cfgReady;$('add').textContent=ADD[S.tab];$('add').hidden=!ready;
+  press($('stage'),S.stage);
+  const own=D.items.filter(d=>d.status!=='wish'),wish=D.items.filter(d=>d.status==='wish');
+  $('sum').textContent=ready?`${own.length} ${own.length===1?'piece':'pieces'}, ${D.outfits.length} ${D.outfits.length===1?'outfit':'outfits'}`:failed?'Storage is switched off':'Opening your closet…';
+  if(!ready){$('grid').innerHTML=`<p class="msg">${failed||'Fetching your clothes…'}</p>`;['outfits','boards','wish'].forEach(i=>$(i).innerHTML=`<p class="msg">${failed||'One moment…'}</p>`);return}
+  const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),se=$('season').value,sh=$('show').value,so=$('sort').value;
+  const base=own.filter(d=>(!S.stage||arr(d.stage).includes(S.stage))&&(!se||!arr(d.seasons).length||arr(d.seasons).includes(se))&&(!sh||d.status===sh)&&q.every(w=>[d.name,d.brand,d.colour,d.fabric,d.note,label('types',d.cat),...arr(d.stage).map(x=>label('stages',x)),...arr(d.tags)].join(' ').toLowerCase().includes(w)));
+  const cats=[...cfg.types,{id:'?',name:'Unsorted'}],n=c=>base.filter(d=>catOf(d)===c).length;
+  $('types').innerHTML=[{id:'',name:'Everything'},...cats].map(c=>[c,c.id?n(c.id):base.length]).filter(([c,k])=>c.id!=='?'||k).map(([c,k])=>`<button data-k="${esc(c.id)}" class="${k?'':'none'}" aria-pressed="${c.id===S.type}">${esc(c.name)} ${k}</button>`).join('');
+  const list=base.filter(d=>!S.type||catOf(d)===S.type);
+  if(so==='new')list.sort((a,b)=>(b.added||0)-(a.added||0));else if(so==='least')list.sort((a,b)=>(a.wears||0)-(b.wears||0)||String(a.lastWorn||'').localeCompare(b.lastWorn||''));else list.sort((a,b)=>String(a.name).localeCompare(b.name));
+  $('grid').innerHTML=!list.length?`<p class="msg">${own.length?'Nothing here yet. Add a piece, or try a different filter.':'Your closet is empty. Tap “Add a piece” and start with what you’re wearing.'}</p>`:
+    so==='type'&&!S.type?cats.map(c=>{const g=list.filter(d=>catOf(d)===c.id);return g.length?`<h2>${esc(c.name)} <span>${g.length}</span></h2><div class="grid">${g.map(card).join('')}</div>`:''}).join(''):`<h2>${esc(S.type==='?'?'Unsorted':label('types',S.type)||'Everything')} <span>${list.length}</span></h2><div class="grid">${list.map(card).join('')}</div>`;
+  $('outfits').innerHTML=D.outfits.filter(o=>!S.stage||arr(o.stage).includes(S.stage)).map(o=>{const it=arr(o.items).map(i=>D.items.find(d=>d.id===i)).filter(Boolean),l=link(o.link);
+    return `<article class="tile"><div class="strip sq" style="--w:${it.length<5?20:it.length<7?30:22}%">${it.slice(0,8).map(d=>src(d)?`<img src="${src(d)}" alt="${esc(d.name)}">`:`<span>${esc(d.name)}</span>`).join('')}</div><h3>${esc(o.name)}</h3><span class="sm">${esc(arr(o.stage).map(x=>label('stages',x)).filter(Boolean).join(', '))}</span><p>${esc(it.map(d=>d.name+(d.status==='wish'?' (wishlist)':'')).join(', '))}${o.note?`<span class="sm">${esc(o.note)}</span>`:''}</p><div class="acts">${it.length?`<button data-wear="${esc(o.id)}" class="go">Wore it today</button>`:''}<button data-outfit="${esc(o.id)}">Edit</button>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">Inspiration</a>`:''}</div></article>`}).join('')||`<p class="msg">${S.stage?'No outfits for this yet.':'No outfits yet.'} Tap “New outfit” and pick a few pieces.</p>`;
+  $('boards').innerHTML=D.boards.map(b=>{const l=link(b.link);return `<article class="tile board"><h3>${esc(b.name)}</h3><p>${esc(b.note)}<span class="sm">${esc(l.replace('https://',''))}</span></p><div class="acts">${l?`<a href="${esc(l)}" target="_blank" rel="noopener">Open board</a>`:''}<button data-board="${esc(b.id)}">Edit</button></div></article>`}).join('')||'<p class="msg">No boards yet. Tap “Add a board” and paste a link.</p>';
+  $('wish').innerHTML=wish.map(d=>{const l=link(d.link);return `<article class="tile">${src(d)?`<div class="strip"><img src="${src(d)}" alt=""></div>`:''}<h3>${esc(d.name)}</h3><span class="sm">${esc([d.brand,d.price].filter(Boolean).join(', '))}</span><p>${esc(d.note)}</p><div class="acts"><button class="go" data-got="${esc(d.id)}">I got it</button><button data-item="${esc(d.id)}">Edit</button>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">Open link</a>`:''}</div></article>`}).join('')||'<p class="msg">Nothing on the list. Enjoy it while it lasts.</p>';
+}
+
+const words=s=>String(s||'').toLowerCase().match(/[\p{L}\d]{3,}/gu)||[],low=s=>String(s||'').trim().toLowerCase();
+const twin=d=>D.items.find(x=>x.id!==d.id&&x.status!=='wish'&&x.cat===d.cat&&low(x.brand)===low(d.brand)&&words(d.name).filter(w=>words(x.name).includes(w)).length>=2);
+function toast(t,u,name='Undo',done='Put back'){undo=u||null;undoMsg=done;$('undo').textContent=name;$('toast').firstElementChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
+const why=e=>e?.code==='quota_exceeded'?'This device is out of space. Free some up, then try again.':'That didn’t save. Close the app, open it again and have another go.';
+const put=(k,id,d)=>{const {id:_,...r}=d;return db.doc(k+'/'+id).set(r)};
+const find=(k,id)=>D[k].find(d=>d.id===id);
+async function act(f,msg,back){if(busy)return;busy=true;try{await f();toast(msg,back)}catch(e){toast(why(e))}finally{busy=false}}
+
+const F={
+item:{read:()=>({name:$('i-name').value.trim(),cat:$('i-cat').value==='+'?'':$('i-cat').value,status:$('i-status').value,stage:getC('i-stage'),seasons:getC('i-seasons'),brand:$('i-brand').value.trim(),size:$('i-size').value.trim(),colour:$('i-colour').value.trim(),fabric:$('i-fabric').value.trim(),tags:$('i-tags').value.split(',').map(s=>s.trim()).filter(Boolean),price:$('i-price').value.trim(),link:link($('i-link').value),note:$('i-note').value.trim(),...(photo||{})}),
+ fill(d,old){for(const k of['name','brand','size','colour','fabric','price','link','note'])$('i-'+k).value=d[k]||'';$('i-cat').value=label('types',d.cat)?d.cat:'';$('i-nt').hidden=true;$('i-ntn').value=$('i-nsn').value='';$('i-status').value=d.status||'wear';setC('i-stage',d.stage);setC('i-seasons',d.seasons);$('i-tags').value=arr(d.tags).join(', ');$('i-file').value='';$('i-up').textContent=assets?'':'Photos aren’t available here.';$('i-file').disabled=!assets;
+  $('i-ph').innerHTML=pic(d.name||src(d)?d:{name:'No photo yet'});$('i-head').textContent=old?'Edit piece':d.status==='wish'?'Add a wish':'Add a piece';$('i-more').hidden=!old;$('i-wore').hidden=d.status==='wish';
+  $('i-wears').textContent=d.wears?`Worn ${d.wears} ${d.wears===1?'time':'times'}, last on ${nice(d.lastWorn)}`:'No wears logged yet';const l=link(d.link);$('i-open').hidden=!l;if(l)$('i-open').href=l},
+ check:d=>d.name?'':'Give it a name first.'},
+outfit:{read:()=>({name:$('o-name').value.trim(),stage:getC('o-stage'),items:[...picks],link:link($('o-link').value),note:$('o-note').value.trim()}),
+ fill(d,old){for(const k of['name','link','note'])$('o-'+k).value=d[k]||'';setC('o-stage',d.stage);picks=arr(d.items).filter(i=>find('items',i));pt='';$('o-find').value='';$('o-head').textContent=old?'Edit outfit':'New outfit';drawPicks()},
+ check:d=>!d.name?'Give it a name first.':d.items.length?'':'Choose at least one piece.'},
+board:{read:()=>({name:$('b-name').value.trim()||'Pinterest board',link:link($('b-link').value),note:$('b-note').value.trim()}),
+ fill(d,old){for(const k of['name','link','note'])$('b-'+k).value=d[k]||'';$('b-head').textContent=old?'Edit board':'Add a board'},
+ check:d=>d.link?'':'Paste the board’s link first.'}};
+function drawPicks(){const w=$('o-find').value.trim().toLowerCase(),av=D.items.filter(d=>d.status!=='go'||picks.includes(d.id));
+  $('o-types').innerHTML=[{id:'',name:'All'},...cfg.types,{id:'?',name:'Unsorted'}].filter(c=>!c.id||av.some(d=>catOf(d)===c.id)).map(c=>`<button type="button" data-k="${esc(c.id)}" aria-pressed="${c.id===pt}">${esc(c.name)}</button>`).join('');
+  $('o-picks').innerHTML=av.filter(d=>(!pt||catOf(d)===pt)&&[d.name,label('types',d.cat),d.colour,d.brand].join(' ').toLowerCase().includes(w)).sort((a,b)=>rank(a)-rank(b)).map(d=>`<button type="button" data-p="${esc(d.id)}" aria-pressed="${picks.includes(d.id)}"><span class="ph">${pic(d)}</span>${esc(d.name)}</button>`).join('')||'<p class="sm">Nothing matches.</p>';drawLay()}
+function drawLay(){$('o-n').textContent=picks.length;$('o-order').hidden=!picks.length;
+  $('o-lay').innerHTML=picks.map((p,i)=>{const d=find('items',p);return `<div class="lay"><span class="ph">${pic(d)}</span><span>${esc(d.name)}<span class="sm">${esc(label('types',d.cat)||'Unsorted')}</span></span><button type="button" data-m="up" data-i="${i}" aria-label="Move ${esc(d.name)} inwards" ${i?'':'disabled'}>${ICON.up}</button><button type="button" data-m="down" data-i="${i}" aria-label="Move ${esc(d.name)} outwards" ${i<picks.length-1?'':'disabled'}>${ICON.down}</button><button type="button" data-m="x" data-i="${i}" aria-label="Remove ${esc(d.name)}">${ICON.x}</button></div>`}).join('')}
+function open(kind,id,preset){const d=id&&find(NAMES[kind],id);if(id&&!d)return;cur={kind,id:id||null};photo=null;const g=$('d-'+kind);
+  F[kind].fill(d||preset||{},!!d);all('[data-del]',g).forEach(b=>{b.hidden=!d;b.textContent='Remove';b.dataset.sure=''});g.querySelector('.err').hidden=true;if(!g.open)g.showModal();g.scrollTop=0}
+const shut=()=>{all('dialog[open]').forEach(d=>d.close());cur=null};
+
+all('dialog').forEach(g=>{g.addEventListener('close',()=>{cur=null;photo=null});
+ g.querySelector('[data-x]').onclick=shut;
+ if(g.id==='d-set'){g.querySelector('form').onsubmit=e=>e.preventDefault();return}
+ g.querySelector('form').onsubmit=async e=>{e.preventDefault();if(busy||!cur)return;const {kind,id}=cur,k=NAMES[kind],v=F[kind].read(),bad=F[kind].check(v),er=g.querySelector('.err'),b=g.querySelector('.end .go');
+  if(bad){er.textContent=bad;er.hidden=false;er.scrollIntoView({block:'center'});return}
+  busy=true;b.textContent='Saving…';
+  try{const nid=id||db.collection(k).doc().id;await put(k,nid,{added:Date.now(),...(id?find(k,id):{}),...v});shut();toast('Saved')}
+  catch(x){er.textContent=why(x);er.hidden=false;er.scrollIntoView({block:'center'})}finally{busy=false;b.textContent='Save'}};
+ all('[data-del]',g).forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}
+  const {kind,id}=cur,k=NAMES[kind],d=find(k,id);shut();act(()=>db.doc(k+'/'+id).delete(),d.name+' removed',()=>put(k,id,d))})});
+
+const wear=async ids=>{for(const i of ids){const d=find('items',i);if(d&&d.status!=='wish')await db.doc('items/'+i).update({wears:(d.wears||0)+1,lastWorn:today()})}};
+const unwear=old=>async()=>{for(const d of old)if(d.status!=='wish')await db.doc('items/'+d.id).update({wears:d.wears||0,lastWorn:d.lastWorn||''})};
+$('i-wore').onclick=()=>{const d=find('items',cur.id);shut();act(()=>wear([d.id]),'Logged a wear',unwear([d]))};
+document.querySelector('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;
+  if(t.item)open('item',t.item);else if(t.outfit)open('outfit',t.outfit);else if(t.board)open('board',t.board);
+  else if(t.got){const d=find('items',t.got),w=twin(d);if(w&&!t.sure){t.sure=1;b.textContent='Add it anyway';toast(`You already have “${w.name}” in your closet.`,()=>db.doc('items/'+d.id).delete(),'Clear wish','Wish cleared');return}act(()=>put('items',d.id,{...d,status:'wear'}),d.name+' is in your closet',()=>put('items',d.id,d))}
+  else if(t.wear){const o=find('outfits',t.wear),ds=arr(o.items).map(i=>find('items',i)).filter(Boolean);act(()=>wear(ds.map(d=>d.id)),'Logged the whole outfit',unwear(ds))}
+  else if(b.closest('#stage')){S.stage=t.k;draw()}else if(b.closest('#types')){S.type=t.k;const x=$('types').scrollLeft;draw();$('types').scrollLeft=x}};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.v;draw();scrollTo(0,0)}};
+$('add').onclick=()=>S.tab==='outfits'?open('outfit',null,{stage:S.stage?[S.stage]:[]}):S.tab==='boards'?open('board'):open('item',null,{status:S.tab==='wish'?'wish':'wear',cat:S.type&&S.type!=='?'?S.type:'Tops',stage:[S.stage||'Everyday']});
+$('undo').onclick=()=>{const u=undo;$('toast').hidden=true;if(u)act(u,undoMsg)};
+$('q').oninput=draw;for(const i of['season','show','sort'])$(i).onchange=draw;
+$('o-find').oninput=drawPicks;
+$('o-picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p,i=picks.indexOf(p);i<0?picks.push(p):picks.splice(i,1);b.setAttribute('aria-pressed',i<0);drawLay()};
+$('o-types').onclick=e=>{const b=e.target.closest('button');if(!b)return;pt=b.dataset.k;const x=$('o-types').scrollLeft;drawPicks();$('o-types').scrollLeft=x};
+$('o-lay').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,m=b.dataset.m,j=m==='up'?i-1:i+1;if(m==='x'){const[p]=picks.splice(i,1);all('#o-picks button').forEach(x=>x.dataset.p===p&&x.setAttribute('aria-pressed',false))}else[picks[i],picks[j]]=[picks[j],picks[i]];drawLay();if(m!=='x')$('o-lay').querySelector(`[data-m=${m}][data-i="${j}"]:not(:disabled)`)?.focus()};
+
+// Categories and header: one settings document, written one change at a time
+let flying=0;
+const say=t=>$('s-msg').textContent=t;
+function saveCfg(next,lists){const was=cfg;cfg=next;flying++;dress();draw();if(lists)drawSet();say('Saving…');
+  return chain=chain.then(()=>db.doc('settings/main').set(next)).then(()=>{say('Saved.');return true},e=>{if(cfg===next){cfg=was;dress();draw();if($('d-set').open)drawSet()}say(why(e));if(!$('d-set').open)toast(why(e));return false}).finally(()=>flying--)}
+function addCat(k,name){name=name.trim();if(!name||!cfgReady)return'';const low=s=>s.toLowerCase(),same=cfg[k].find(c=>low(c.name)===low(name));if(same)return same.id;
+  const taken=i=>cfg[k].some(c=>c.id===i),old=defs(k).find(c=>low(c.name)===low(name)&&!taken(c.id));let id=old?old.id:name,n=2;while(taken(id)||id==='?'||id==='+')id=name+' '+n++;
+  saveCfg({...cfg,[k]:[...cfg[k],{id,name}]},true);return id}
+const uses=(k,id)=>k==='types'?D.items.filter(d=>d.cat===id).length:[...D.items,...D.outfits].filter(d=>arr(d.stage).includes(id)).length;
+function drawSet(){for(const k of['stages','types'])$('s-'+k).innerHTML=cfg[k].map((c,i)=>`<div class="lay"><input value="${esc(c.name)}" data-k="${k}" data-i="${i}" aria-label="Rename ${esc(c.name)}" maxlength="40" autocomplete="off"><button type="button" data-k="${k}" data-i="${i}" data-m="up" aria-label="Move ${esc(c.name)} up" ${i?'':'disabled'}>${ICON.up}</button><button type="button" data-k="${k}" data-i="${i}" data-m="x" aria-label="Remove ${esc(c.name)}">${ICON.x}</button></div>`).join('')}
+let packed=null,found=null;
+function drawBack(){$('s-last').textContent=(cfg.backup?'Last saved '+nice(cfg.backup)+'. ':'')+'Your closet lives only on this device, so save a copy now and then.';if(!packed)$('s-back').textContent='Save a backup';$('s-found').hidden=!found}
+const small=u=>new Promise(k=>{const m=new Image();m.onload=()=>{try{const s=Math.min(1,600/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=m.naturalWidth*s;c.height=m.naturalHeight*s;c.getContext('2d').drawImage(m,0,0,c.width,c.height);k(c.toDataURL('image/jpeg',.75))}catch{k('')}};m.onerror=()=>k('');m.src=u});
+async function makeBackup(tell){const items=D.items,ph={};let n=0,miss=0;for(const d of items){tell?.(++n,items.length);if(src(d)){const u=await small(src(d));u?ph[d.id]=u:miss++}}
+  const head=LOCAL.url(cfg.pic)?await small(LOCAL.url(cfg.pic)):'';
+  const data=JSON.stringify({saved:today(),settings:cfg,items,outfits:D.outfits,boards:D.boards,header:head}).replace(/</g,'\\u003c');
+  const nm=i=>items.find(d=>d.id===i)?.name,line=(a,b)=>b?`<br>${a}: ${esc(b)}`:'';
+  const html=`<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(cfg.title)} backup</title><style>body{margin:0;padding:20px 16px;background:${T.bg};color:${T.ink};font:16px/1.5 system-ui,sans-serif}h1,h2{font-family:Georgia,serif;font-weight:400}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}img{width:100%;border-radius:14px;display:block;margin-bottom:6px}article{font-size:14px;overflow-wrap:anywhere}b{font-size:16px}a{color:inherit}</style><h1>${esc(cfg.title)}</h1><p>Backup saved ${nice(today())}. ${items.length} pieces. To bring everything back, open the app, tap Customise, then Restore from a file.</p>`+
+   [...cfg.types,{id:'?',name:'Unsorted'}].map(c=>{const g=items.filter(d=>catOf(d)===c.id);return g.length?`<h2>${esc(c.name)}</h2><main>${g.map(d=>`<article>${ph[d.id]?`<img alt="" src="${ph[d.id]}" data-piece="${esc(d.id)}">`:''}<b>${esc(d.name)}</b>${d.status==='wish'?'<br>Wishlist':STATUS[d.status]?'<br>'+STATUS[d.status]:''}${line('Brand',d.brand)}${line('Colour',d.colour)}${line('Material',d.fabric)}${line('Size',d.size)}${line('Seasons',arr(d.seasons).join(', '))}${line('Good for',arr(d.stage).map(x=>label('stages',x)).filter(Boolean).join(', '))}${line('Price',d.price)}${line('Notes',d.note)}</article>`).join('')}</main>`:''}).join('')+
+   `<h2>Outfits</h2>${D.outfits.map(o=>`<p><b>${esc(o.name)}</b><br>${esc(arr(o.items).map(nm).filter(Boolean).join(', '))}${line('Notes',o.note)}</p>`).join('')||'<p>None yet.</p>'}<h2>Boards</h2>${D.boards.map(b=>`<p><b>${esc(b.name)}</b><br>${esc(b.link)}</p>`).join('')||'<p>None yet.</p>'}<script type="application/json" id="closet-data">${data}<\/script></html>`;
+  return {html,miss}}
+const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('s-back').onclick=async e=>{const b=e.target;if(!ready||!cfgReady||b.disabled)return;
+  const done=()=>{const m=packed.miss;packed=null;saveCfg({...cfg,backup:today()});drawBack();say(m?`Backup saved, but ${m} photos wouldn’t load.`:'Backup saved.')};
+  const down=()=>{const u=URL.createObjectURL(packed.file),a=document.createElement('a');a.href=u;a.download=packed.file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);done()};
+  if(!packed){b.disabled=true;try{const {html,miss}=await makeBackup((n,t)=>b.textContent=`Packing ${n} of ${t}`);packed={miss,file:new File([html],'closet-backup-'+today()+'.html',{type:'text/html'})}}catch{say('The backup wasn’t made. Try again.')}b.disabled=false;
+    if(packed&&!apple){down();return}if(packed){b.textContent='Save the file';say('Ready. Tap “Save the file”, then choose Save to Files.')}else drawBack();return}
+  if(navigator.canShare?.({files:[packed.file]})){try{await navigator.share({files:[packed.file]});done()}catch(x){if(x?.name!=='AbortError')down()}}else down()};
+const toBlob=u=>{const m=/^data:(image\/jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(u||'');if(!m)return null;const b=atob(m[2]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]})};
+const plain=o=>o&&typeof o==='object'&&!Array.isArray(o),okId=i=>typeof i==='string'&&/^[\w-]{1,80}$/.test(i);
+$('s-rest').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;found=null;drawBack();say('Reading the file…');
+  try{const page=new DOMParser().parseFromString(await f.text(),'text/html'),d=JSON.parse(page.getElementById('closet-data').textContent),list=v=>arr(v).filter(x=>plain(x)&&okId(x.id)&&typeof x.name==='string');
+    const ph=new Map(all('img[data-piece]',page).map(i=>[i.dataset.piece,i.getAttribute('src')]));
+    found={items:list(d.items),outfits:list(d.outfits),boards:list(d.boards),settings:plain(d.settings)?d.settings:null,header:d.header,ph};
+    $('s-what').textContent=`${found.items.length} pieces and ${found.outfits.length} outfits${nice(d.saved)?', saved '+nice(d.saved):''}. Anything you already have stays, except pieces that are also in the file. Your name, colours and categories will change to the file’s.`;say('');drawBack();$('s-found').scrollIntoView({block:'center'})}
+  catch{found=null;drawBack();say('That isn’t a backup from this app. Look for a file called closet-backup.')}};
+$('s-no').onclick=()=>{found=null;drawBack()};
+$('s-yes').onclick=async()=>{if(!found||busy||flying)return;busy=true;const g=found,w=[],n=g.items.length;let i=0;
+  try{for(const d of g.items){$('s-yes').textContent=`Restoring ${++i} of ${n}`;const {id,asset,photo:_,removed,...v}=d;if(removed)continue;const b=toBlob(g.ph.get(id));if(b)v.asset=(await assets.upload(b)).id;w.push(['items/'+id,v])}
+    for(const k of['outfits','boards'])for(const {id,...v}of g[k])w.push([k+'/'+id,v]);
+    if(g.settings){const b=toBlob(g.header);w.push(['settings/main',{...g.settings,pic:b?(await assets.upload(b)).id:''}])}
+    await db.write(w);found=null;shut();toast(`${n} pieces restored`)}
+  catch(x){say(why(x))}finally{busy=false;$('s-yes').textContent='Restore it';drawBack()}};
+const same=(a,b)=>PARTS.every(([k])=>a[k]===b[k]);
+function drawCol(){$('s-schemes').innerHTML=SCHEMES.map((a,i)=>`<button type="button" data-i="${i}" aria-pressed="${same(scheme(a),T)}" style="background:${a[1]};color:${a[3]};border-color:${a[2]}"><i>${[4,5,2].map(j=>`<u style="background:${a[j]}"></u>`).join('')}</i>${a[0]}</button>`).join('');
+  $('s-colours').innerHTML=PARTS.map(([k,n])=>`<label class="col"><span>${n}</span><input type="color" data-c="${k}" value="${T[k]}"></label>`).join('');readable()}
+const readable=()=>$('s-read').textContent=gap(T.ink,T.bg)<4.5?'This text colour may be hard to read on this background.':gap(T.ink,T.panel)<4.5?'This text colour may be hard to read on these cards.':'';
+$('s-schemes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;saveCfg({...cfg,colours:scheme(SCHEMES[i])});drawCol();$('s-schemes').children[i].focus()};
+$('s-colours').oninput=e=>{paint({...T,[e.target.dataset.c]:e.target.value});readable()};
+$('s-colours').onchange=e=>{saveCfg({...cfg,colours:{...T,[e.target.dataset.c]:e.target.value}});all('#s-schemes button').forEach((b,i)=>b.setAttribute('aria-pressed',same(scheme(SCHEMES[i]),T)))};
+function openSet(){packed=null;found=null;cur={kind:'set',id:null};$('s-title').value=cfg.title;$('s-line').value=cfg.line||'';$('s-file').disabled=!assets;say('Changes save as you go.');drawSet();drawCol();drawBack();$('d-set').showModal();$('d-set').scrollTop=0}
+$('cust').onclick=openSet;
+for(const i of['title','line'])$('s-'+i).onchange=e=>saveCfg({...cfg,[i]:e.target.value.trim()});
+for(const k of['stages','types']){
+  $('s-'+k).onchange=e=>{const i=+e.target.dataset.i,v=e.target.value.trim(),c=cfg[k][i];if(!v){e.target.value=c.name;return}if(cfg[k].some((x,j)=>j!==i&&x.name.toLowerCase()===v.toLowerCase())){say('You already have one called '+v+'.');e.target.value=c.name;return}saveCfg({...cfg,[k]:cfg[k].map((x,j)=>j===i?{...x,name:v}:x)})};
+  $('s-'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,l=[...cfg[k]],c=l[i];
+    if(b.dataset.m==='up'){[l[i-1],l[i]]=[l[i],l[i-1]];saveCfg({...cfg,[k]:l},true);$('s-'+k).querySelector(`[data-m=up][data-i="${i-1}"]:not(:disabled)`)?.focus();return}
+    const n=uses(k,c.id);if(n&&!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Remove?';say(k==='types'?`${n} in ${c.name}. They’ll move to Unsorted, not disappear.`:`${n} tagged ${c.name}. They’ll stay in your closet without it.`);return}
+    l.splice(i,1);saveCfg({...cfg,[k]:l},true)}}
+const adder=(i,f)=>{const n=$(i),b=n.nextElementSibling;b.onclick=()=>{if(!n.value.trim()){n.focus();return}f(n.value);n.value=''};n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();b.click()}}};
+adder('s-ns',v=>addCat('stages',v));adder('s-nt',v=>addCat('types',v));
+adder('i-nsn',v=>{const id=addCat('stages',v);setC('i-stage',[...getC('i-stage'),id])});
+adder('i-ntn',v=>{const id=addCat('types',v);$('i-cat').value=id;$('i-nt').hidden=true});
+$('i-cat').onchange=e=>{const n=e.target.value==='+';$('i-nt').hidden=!n;if(n)$('i-ntn').focus()};
+$('s-lotus').onclick=()=>saveCfg({...cfg,pic:''});
+const viaImg=f=>new Promise((ok,no)=>{const m=new Image(),u=URL.createObjectURL(f);m.onload=()=>{ok(m);setTimeout(()=>URL.revokeObjectURL(u),9e3)};m.onerror=no;m.src=u});
+const shrink=async(f,max)=>{const m=await createImageBitmap(f).catch(()=>viaImg(f)),s=Math.min(1,max/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*s;c.height=m.height*s;c.getContext('2d').drawImage(m,0,0,c.width,c.height);return new Promise(k=>c.toBlob(k,'image/jpeg',.85))};
+$('s-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f&&!assets)return;if(!f)return;say('Uploading…');try{const r=await assets.upload(await shrink(f,1600));saveCfg({...cfg,pic:r.id})}catch(x){say('That picture didn’t upload. Try a JPEG or a screenshot of it.')}};
+$('i-file').onchange=async e=>{const f=e.target.files[0];if(!f||!assets||!cur)return;const mine=cur,up=$('i-up');up.textContent='Uploading…';busy=true;
+  try{const r=await assets.upload(await shrink(f,1000));if(cur!==mine)return;photo={asset:r.id};$('i-ph').innerHTML=pic({asset:r.id});up.textContent='Photo ready. Tap Save to keep it.'}
+  catch(x){up.textContent='That photo didn’t upload. Try a JPEG or a screenshot of it.'}finally{busy=false}};
+
+let pend=null;
+const vals=()=>all('dialog[open] input,dialog[open] select,dialog[open] textarea').filter(e=>e.type!=='file').map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]);
+function restore(){if(!pend||!ready)return;const p=pend;pend=null;if(p.kind==='set'){openSet();p.v.forEach(([i,v])=>{if(i&&$(i)&&$(i).value!==v){$(i).value=v;if(i==='s-title'||i==='s-line')$(i).onchange({target:$(i)})}});return}open(p.kind,p.id);if(!cur)return;p.v.forEach(([i,v])=>{const e=$(i);if(e)e.type==='checkbox'?e.checked=v:e.value=v});photo=p.photo;if(photo)$('i-ph').innerHTML=pic(photo);if(p.kind==='outfit'){picks=arr(p.picks).filter(i=>find('items',i));drawPicks()}}
+function start(h){if(h?.S){S=h.S;for(const i of['q','season','show','sort'])$(i).value=h.f[i];pend=h.d}draw();boot()}
+async function boot(){
+  const lost='This browser isn’t letting the app store anything. If you’re in a private window, open it in a normal one.';
+  const t=setTimeout(()=>{if(!ready){failed=lost;draw()}},12000);
+  try{await LOCAL.ready;db=LOCAL.db;assets={upload:LOCAL.upload};navigator.storage?.persist?.().catch(()=>{})}catch{}
+  if(!db){clearTimeout(t);failed=lost;draw();return}
+  const seen=new Set();
+  db.doc('settings/main').onSnapshot(s=>{const v=s.exists&&s.data(),ok=l=>arr(l).filter(c=>c&&c.id&&c.name).map(c=>({id:String(c.id),name:String(c.name)}));
+    if(v&&!flying)cfg={title:String(v.title||''),line:String(v.line||''),backup:String(v.backup||''),colours:hexes(v.colours),pic:String(v.pic||''),types:Array.isArray(v.types)?ok(v.types):cfg.types,stages:Array.isArray(v.stages)?ok(v.stages):cfg.stages};
+    if(!s.metadata.fromCache)cfgReady=true;dress();draw();if($('d-set').open&&!$('d-set').contains(document.activeElement))drawSet()},()=>{cfgReady=false;draw()});
+  for(const k of Object.keys(D))db.collection(k).onSnapshot(s=>{
+    const every=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.added||0)-(b.added||0));D[k]=every.filter(d=>!d.removed);
+    if(!s.metadata.fromCache||s.size)seen.add(k);
+    if(seen.has('items')&&!ready){ready=true;failed='';clearTimeout(t)}draw();if(seen.size===3)restore();
+  },e=>{if(!ready){failed=lost;clearTimeout(t)}else toast('Something went wrong. Reopen the app to carry on.');draw()});
+}
+{let ask=null;const keep=(k,v)=>{try{return v?localStorage.setItem(k,v):localStorage.getItem(k)}catch{}};
+const show=()=>{if(matchMedia('(display-mode:standalone)').matches||navigator.standalone||keep('closet-inst'))return;$('inst').hidden=false;$('inst-go').hidden=!ask;
+  $('inst').firstElementChild.textContent=apple?'Before you add anything, put this on your Home Screen: tap Share, then Add to Home Screen, and open it from there. Clothes you add in the browser won’t move across.':ask?'Install this to open it like any other app, even offline.':'To keep this like an app, open your browser’s menu and choose Install or Add to Home screen.'};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;show()});addEventListener('appinstalled',()=>$('inst').hidden=true);
+$('inst-go').onclick=async()=>{const a=ask;ask=null;$('inst-go').hidden=true;a?.prompt();if((await a?.userChoice)?.outcome==='accepted')$('inst').hidden=true};
+$('inst-no').onclick=()=>{keep('closet-inst','1');$('inst').hidden=true};show()}
+start();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
