@@ -237,30 +237,34 @@ dialog::backdrop{background:#000b}
 const LOCAL=(()=>{
   const docs=new Map(),urls=new Map(),subs=new Set();let idb=null;
   const bc=window.BroadcastChannel?new BroadcastChannel('closet-organiser'):null;
-  const bad=e=>{const x=new Error(e?.message||'storage');x.code=e?.name==='QuotaExceededError'?'quota_exceeded':'storage';return x};
-  const tx=(store,f)=>new Promise((ok,no)=>{let t;try{t=idb.transaction(store,'readwrite',{durability:'relaxed'});f(t)}catch(e){no(bad(e));return}t.oncomplete=()=>ok();t.onabort=t.onerror=()=>no(bad(t.error))});
-  const all=(store,m)=>new Promise((ok,no)=>{const r=idb.transaction(store).objectStore(store)[m]();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(bad(r.error))});
+  const bad=e=>{const x=new Error(e?.message||'storage');x.code=e?.name==='QuotaExceededError'?'quota_exceeded':'storage';x.kind=e?.name||'';return x};
+  // commit() lets go of the storage at once. Without it, a copy the phone has put to sleep can hold up every other copy.
+  const tx=(store,f)=>new Promise((ok,no)=>{let t;try{t=idb.transaction(store,'readwrite',{durability:'relaxed'});f(t);t.commit?.()}catch(e){no(bad(e));return}t.oncomplete=()=>ok();t.onabort=t.onerror=()=>no(bad(t.error))});
+  const all=(store,...ms)=>new Promise((ok,no)=>{let t,rs;try{t=idb.transaction(store);const s=t.objectStore(store);rs=ms.map(m=>s[m]());t.commit?.()}catch(e){no(bad(e));return}t.oncomplete=()=>ok(rs.map(r=>r.result));t.onabort=t.onerror=()=>no(bad(t.error))});
   const copy=v=>JSON.parse(JSON.stringify(v));
   const snap=p=>({id:p.slice(p.indexOf('/')+1),exists:docs.has(p),data:()=>copy(docs.get(p)||{}),metadata:{fromCache:false}});
   const fire=ps=>{for(const s of[...subs])if(ps.some(p=>p===s.p||p.startsWith(s.p+'/')))s.go()};
   const sub=(p,go)=>{const s={p,go};subs.add(s);queueMicrotask(go);return()=>subs.delete(s)};
-  async function load(){const keys=await all('docs','getAllKeys'),vals=await all('docs','getAll');docs.clear();keys.forEach((k,i)=>docs.set(k,vals[i]));
-    const ids=await all('photos','getAllKeys'),live=new Set(ids),pics=!ids.some(i=>!urls.has(i))?[]:await all('photos','getAll');for(const p of pics)if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.blob));
-    for(const[i,u]of urls)if(!live.has(i)){URL.revokeObjectURL(u);urls.delete(i)}return pics}
+  async function loadDocs(){const[keys,vals]=await all('docs','getAllKeys','getAll');docs.clear();keys.forEach((k,i)=>docs.set(k,vals[i]))}
+  async function loadPics(){const had=[...urls.keys()],[ids]=await all('photos','getAllKeys'),live=new Set(ids),[pics]=ids.every(i=>urls.has(i))?[[]]:await all('photos','getAll');for(const p of pics)if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.blob));
+    for(const i of had)if(!live.has(i)){URL.revokeObjectURL(urls.get(i));urls.delete(i)}return pics}
   const ready=new Promise((ok,no)=>{if(!window.indexedDB){no(bad());return}const r=indexedDB.open('closet-organiser',1);
     r.onupgradeneeded=()=>{r.result.createObjectStore('docs');r.result.createObjectStore('photos',{keyPath:'id'})};
-    r.onsuccess=()=>{idb=r.result;idb.onversionchange=()=>idb.close();ok()};r.onerror=()=>no(bad(r.error))}).then(load).then(async pics=>{
-      const used=new Set([...docs.values()].flatMap(d=>[d.asset,d.pic])),old=pics.filter(p=>!used.has(p.id)&&Date.now()-p.at>864e5);
+    r.onsuccess=()=>{idb=r.result;idb.onversionchange=()=>idb.close();ok()};r.onerror=()=>no(bad(r.error))}).then(loadDocs);
+  // Clothes first, photos after, so a big closet opens without waiting for every picture.
+  const photos=ready.then(async()=>{const used=new Set([...docs.values()].flatMap(d=>[d.asset,d.pic])),pics=await loadPics(),old=pics.filter(p=>!used.has(p.id)&&Date.now()-p.at>864e5);
       if(old.length)await tx('photos',t=>old.forEach(p=>t.objectStore('photos').delete(p.id))).catch(()=>{})});
-  ready.catch(()=>{});
-  if(bc)bc.onmessage=async e=>{await load().catch(()=>{});fire(e.data)};
+  ready.catch(()=>{});photos.catch(()=>{});
+  // A copy nobody is looking at waits until it's opened again before it reads the changes.
+  let late=[];const sync=async()=>{if(document.hidden||!late.length)return;const ps=late;late=[];try{await loadDocs();await loadPics()}catch{}fire(ps)};
+  if(bc){bc.onmessage=e=>{late.push(...e.data);sync()};document.addEventListener('visibilitychange',sync)}
   const write=async list=>{await tx('docs',t=>{const s=t.objectStore('docs');for(const[p,v]of list)v===null?s.delete(p):s.put(copy(v),p)});
     for(const[p,v]of list)v===null?docs.delete(p):docs.set(p,copy(v));const ps=list.map(l=>l[0]);fire(ps);bc?.postMessage(ps)};
   const uid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,'0')).join('');
   const doc=p=>({id:p.slice(p.indexOf('/')+1),set:v=>write([[p,v]]),update:v=>write([[p,{...docs.get(p),...v}]]),delete:()=>write([[p,null]]),onSnapshot:f=>sub(p,()=>f(snap(p)))});
   const db={doc,write,collection:k=>({doc:i=>doc(k+'/'+(i||uid())),onSnapshot:f=>sub(k,()=>{const d=[...docs.keys()].filter(p=>p.startsWith(k+'/')).map(snap);f({docs:d,size:d.length,metadata:{fromCache:false}})})})};
   const upload=async blob=>{const id=uid();await tx('photos',t=>t.objectStore('photos').put({id,blob,at:Date.now()}));urls.set(id,URL.createObjectURL(blob));return{id}};
-  return{ready,db,upload,url:i=>urls.get(i)||''}
+  return{ready,photos,db,upload,url:i=>urls.get(i)||''}
 })();
 const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -283,7 +287,7 @@ try{const c=hexes(JSON.parse(localStorage.getItem('closet-colours')));if(c)paint
 const STATUS={box:'Boxed',decide:'Deciding',go:'Letting go'};
 const NAMES={item:'items',outfit:'outfits',board:'boards'};
 const ADD={closet:'Add a piece',outfits:'New outfit',boards:'Add a board',wish:'Add a wish'};
-let db=null,assets=null,ready=false,undo=null,undoMsg='',timer,cur=null,photo=null,picks=[],pt='',busy=false,failed='';
+let db=null,assets=null,ready=false,undo=null,undoMsg='',timer,cur=null,photo=null,picks=[],pt='',busy=false,failed='',stuck=false;
 let S={tab:'closet',stage:'',type:''};
 const D={items:[],outfits:[],boards:[]};
 const label=(k,id)=>cfg[k].find(c=>c.id===id)?.name||'',catOf=d=>label('types',d.cat)?d.cat:'?',rank=d=>{const i=cfg.types.findIndex(t=>t.id===d.cat);return i<0?99:i};
@@ -318,7 +322,7 @@ function draw(){
   $('stage').hidden=S.tab!=='closet'&&S.tab!=='outfits';$('cust').hidden=!cfgReady;$('add').textContent=ADD[S.tab];$('add').hidden=!ready;
   press($('stage'),S.stage);
   const own=D.items.filter(d=>d.status!=='wish'),wish=D.items.filter(d=>d.status==='wish');
-  $('sum').textContent=ready?`${own.length} ${own.length===1?'piece':'pieces'}, ${D.outfits.length} ${D.outfits.length===1?'outfit':'outfits'}`:failed?'Storage is switched off':'Opening your closet…';
+  $('sum').textContent=ready?`${own.length} ${own.length===1?'piece':'pieces'}, ${D.outfits.length} ${D.outfits.length===1?'outfit':'outfits'}`:failed?stuck?'Still opening…':'Your closet didn’t open':'Opening your closet…';
   if(!ready){$('grid').innerHTML=`<p class="msg">${failed||'Fetching your clothes…'}</p>`;['outfits','boards','wish'].forEach(i=>$(i).innerHTML=`<p class="msg">${failed||'One moment…'}</p>`);return}
   const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),se=$('season').value,sh=$('show').value,so=$('sort').value;
   const base=own.filter(d=>(!S.stage||arr(d.stage).includes(S.stage))&&(!se||!arr(d.seasons).length||arr(d.seasons).includes(se))&&(!sh||d.status===sh)&&q.every(w=>[d.name,d.brand,d.colour,d.fabric,d.note,label('types',d.cat),...arr(d.stage).map(x=>label('stages',x)),...arr(d.tags)].join(' ').toLowerCase().includes(w)));
@@ -369,8 +373,9 @@ all('dialog').forEach(g=>{g.addEventListener('close',()=>{cur=null;photo=null});
  g.querySelector('form').onsubmit=async e=>{e.preventDefault();if(busy||!cur)return;const mine=cur,{kind,id}=cur,k=NAMES[kind];let v=F[kind].read();const bad=F[kind].check(v),er=g.querySelector('.err'),b=g.querySelector('.end .go');
   if(bad){er.textContent=bad;er.hidden=false;er.scrollIntoView({block:'center'});return}
   busy=true;let good=true;if(kind==='item')while(prep&&good&&cur===mine){b.textContent='Finishing photo…';good=await prep}if(cur!==mine||!good){busy=false;b.textContent='Save';return}v=F[kind].read();b.textContent='Saving…';
+  const slow=setTimeout(()=>{er.textContent='Still saving. If your closet is open anywhere else, such as a browser tab, close it there.';er.hidden=false},5000);
   try{const nid=id||db.collection(k).doc().id;await put(k,nid,{added:Date.now(),...(id?find(k,id):{}),...v});shut();toast('Saved')}
-  catch(x){er.textContent=why(x);er.hidden=false;er.scrollIntoView({block:'center'})}finally{busy=false;b.textContent='Save'}};
+  catch(x){er.textContent=why(x);er.hidden=false;er.scrollIntoView({block:'center'})}finally{clearTimeout(slow);busy=false;b.textContent='Save'}};
  all('[data-del]',g).forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}
   const {kind,id}=cur,k=NAMES[kind],d=find(k,id);shut();act(()=>db.doc(k+'/'+id).delete(),d.name+' removed',()=>put(k,id,d))})});
 
@@ -378,7 +383,7 @@ const wear=async ids=>{for(const i of ids){const d=find('items',i);if(d&&d.statu
 const unwear=old=>async()=>{for(const d of old)if(d.status!=='wish')await db.doc('items/'+d.id).update({wears:d.wears||0,lastWorn:d.lastWorn||''})};
 $('i-wore').onclick=()=>{const d=find('items',cur.id);shut();act(()=>wear([d.id]),'Logged a wear',unwear([d]))};
 document.querySelector('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;
-  if(t.item)open('item',t.item);else if(t.outfit)open('outfit',t.outfit);else if(t.board)open('board',t.board);
+  if('again'in t)location.reload();else if(t.item)open('item',t.item);else if(t.outfit)open('outfit',t.outfit);else if(t.board)open('board',t.board);
   else if(t.got){const d=find('items',t.got),w=twin(d);if(w&&!t.sure){t.sure=1;b.textContent='Add it anyway';toast(`You already have “${w.name}” in your closet.`,()=>db.doc('items/'+d.id).delete(),'Clear wish','Wish cleared');return}act(()=>put('items',d.id,{...d,status:'wear'}),d.name+' is in your closet',()=>put('items',d.id,d))}
   else if(t.wear){const o=find('outfits',t.wear),ds=arr(o.items).map(i=>find('items',i)).filter(Boolean);act(()=>wear(ds.map(d=>d.id)),'Logged the whole outfit',unwear(ds))}
   else if(b.closest('#stage')){S.stage=t.k;draw()}else if(b.closest('#types')){S.type=t.k;const x=$('types').scrollLeft;draw();$('types').scrollLeft=x}};
@@ -416,7 +421,7 @@ const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='M
 $('s-back').onclick=async e=>{const b=e.target;if(!ready||!cfgReady||b.disabled)return;
   const done=()=>{const m=packed.miss;packed=null;saveCfg({...cfg,backup:today()});drawBack();say(m?`Backup saved, but ${m} photos wouldn’t load.`:'Backup saved.')};
   const down=()=>{const u=URL.createObjectURL(packed.file),a=document.createElement('a');a.href=u;a.download=packed.file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);done()};
-  if(!packed){b.disabled=true;try{const {html,miss}=await makeBackup((n,t)=>b.textContent=`Packing ${n} of ${t}`);packed={miss,file:new File([html],'closet-backup-'+today()+'.html',{type:'text/html'})}}catch{say('The backup wasn’t made. Try again.')}b.disabled=false;
+  if(!packed){b.disabled=true;try{b.textContent='Getting your photos…';await LOCAL.photos;const {html,miss}=await makeBackup((n,t)=>b.textContent=`Packing ${n} of ${t}`);packed={miss,file:new File([html],'closet-backup-'+today()+'.html',{type:'text/html'})}}catch{say('The backup wasn’t made. Try again.')}b.disabled=false;
     if(packed&&!apple){down();return}if(packed){b.textContent='Save the file';say('Ready. Tap “Save the file”, then choose Save to Files.')}else drawBack();return}
   if(navigator.canShare?.({files:[packed.file]})){try{await navigator.share({files:[packed.file]});done()}catch(x){if(x?.name!=='AbortError')down()}}else down()};
 const toBlob=u=>{const m=/^data:(image\/jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(u||'');if(!m)return null;const b=atob(m[2]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]})};
@@ -469,10 +474,11 @@ const vals=()=>all('dialog[open] input,dialog[open] select,dialog[open] textarea
 function restore(){if(!pend||!ready)return;const p=pend;pend=null;if(p.kind==='set'){openSet();p.v.forEach(([i,v])=>{if(i&&$(i)&&$(i).value!==v){$(i).value=v;if(i==='s-title'||i==='s-line')$(i).onchange({target:$(i)})}});return}open(p.kind,p.id);if(!cur)return;p.v.forEach(([i,v])=>{const e=$(i);if(e)e.type==='checkbox'?e.checked=v:e.value=v});photo=p.photo;if(photo)$('i-ph').innerHTML=pic(photo);if(p.kind==='outfit'){picks=arr(p.picks).filter(i=>find('items',i));drawPicks()}}
 function start(h){if(h?.S){S=h.S;for(const i of['q','season','show','sort'])$(i).value=h.f[i];pend=h.d}draw();boot()}
 async function boot(){
-  const lost='This browser isn’t letting the app store anything. If you’re in a private window, open it in a normal one.';
-  const t=setTimeout(()=>{if(!ready){failed=lost;draw()}},12000);
-  try{await LOCAL.ready;db=LOCAL.db;assets={upload:LOCAL.upload};navigator.storage?.persist?.().catch(()=>{})}catch{}
-  if(!db){clearTimeout(t);failed=lost;draw();return}
+  const lost=e=>`Your closet couldn’t be opened${e?.kind?' ('+esc(e.kind)+')':''}. If you’re in a private window, open it in a normal one. Otherwise, close every copy of the app and open it again. Don’t clear the app’s data, because that would remove your clothes.</p><p><button class="go" data-again>Try again</button>`;
+  const wait='This is taking longer than usual, and it’s still trying. If your closet is open anywhere else, such as a browser tab, close it there.</p><p><button class="go" data-again>Try again</button>';
+  const t=setTimeout(()=>{if(!ready){failed=wait;stuck=true;draw()}},6000),lose=e=>{clearTimeout(t);failed=lost(e);stuck=false;draw()};
+  try{await LOCAL.ready;db=LOCAL.db;assets={upload:LOCAL.upload};navigator.storage?.persist?.().catch(()=>{})}catch(e){lose(e);return}
+  LOCAL.photos.then(()=>{dress();draw();const d=cur?.kind==='item'&&cur.id&&!photo&&find('items',cur.id);if(d)$('i-ph').innerHTML=pic(d)},()=>toast('Your photos didn’t load. Close the app and open it again.'));
   const seen=new Set();
   db.doc('settings/main').onSnapshot(s=>{const v=s.exists&&s.data(),ok=l=>arr(l).filter(c=>c&&c.id&&c.name).map(c=>({id:String(c.id),name:String(c.name)}));
     if(v&&!flying)cfg={title:String(v.title||''),line:String(v.line||''),backup:String(v.backup||''),colours:hexes(v.colours),pic:String(v.pic||''),types:Array.isArray(v.types)?ok(v.types):cfg.types,stages:Array.isArray(v.stages)?ok(v.stages):cfg.stages};
@@ -481,7 +487,7 @@ async function boot(){
     const every=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.added||0)-(b.added||0));D[k]=every.filter(d=>!d.removed);
     if(!s.metadata.fromCache||s.size)seen.add(k);
     if(seen.has('items')&&!ready){ready=true;failed='';clearTimeout(t)}draw();if(seen.size===3)restore();
-  },e=>{if(!ready){failed=lost;clearTimeout(t)}else toast('Something went wrong. Reopen the app to carry on.');draw()});
+  },e=>{if(!ready)lose(e);else{toast('Something went wrong. Reopen the app to carry on.');draw()}});
 }
 {let ask=null;const keep=(k,v)=>{try{return v?localStorage.setItem(k,v):localStorage.getItem(k)}catch{}};
 const show=()=>{if(matchMedia('(display-mode:standalone)').matches||navigator.standalone||keep('closet-inst'))return;$('inst').hidden=false;$('inst-go').hidden=!ask;
