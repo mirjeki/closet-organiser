@@ -124,6 +124,8 @@ nav [aria-current=page]{color:var(--link);font-weight:600}
 #add{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:6;min-height:52px;border-radius:26px;padding-inline:22px;box-shadow:0 6px 20px #0009}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(144px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;z-index:9;min-height:52px}
 #toast span{flex:1}#toast button{background:var(--bg);color:var(--ink)}
+#fresh{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;z-index:9;min-height:52px;box-shadow:0 6px 20px #0009}
+#fresh span{flex:1}#fresh button{background:none;color:inherit;padding-inline:12px}#fresh #fresh-go{background:var(--bg);color:var(--ink);font-weight:600;padding-inline:18px}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:100%;height:100%;margin:0 auto;overflow-y:auto}
 dialog::backdrop{background:#000b}
 @media(min-width:620px){dialog{height:auto;max-height:92%;margin:auto;border-radius:24px}}
@@ -163,6 +165,7 @@ dialog::backdrop{background:#000b}
 .err{color:var(--bad);margin:0}
 </style>
 <button id="add" class="go">Add a piece</button>
+<div id="fresh" role="status" hidden><span>Update ready</span><button id="fresh-no">Later</button><button id="fresh-go">Refresh</button></div>
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
 <nav aria-label="Sections"><div>
 <button data-v="closet"><svg viewBox="0 0 24 24"><path d="M12 9V7.500a2 2 0 1 0-2-2M12 9l9 6.500c.8.600.4 2-.7 2H3.700c-1.100 0-1.500-1.400-.7-2Z"/></svg>Closet</button>
@@ -485,7 +488,12 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;show()});add
 $('inst-go').onclick=async()=>{const a=ask;ask=null;$('inst-go').hidden=true;a?.prompt();if((await a?.userChoice)?.outcome==='accepted')$('inst').hidden=true};
 $('inst-no').onclick=()=>{keep('closet-inst','1');$('inst').hidden=true};show()}
 start();
-if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>had&&toast('There’s a new version of the app.',async()=>location.reload(),'Refresh','Refreshing…'));navigator.serviceWorker.register('sw.js').catch(()=>{})}
+// A new version saves itself in the background. This offers it straight away, instead of at the next opening.
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker;let had=!!sw.controller,seen=Date.now();
+sw.addEventListener('controllerchange',()=>{if(had)$('fresh').hidden=false;had=true});
+sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-seen>6e5){seen=Date.now();r.update().catch(()=>{})}})).catch(()=>{});
+$('fresh-no').onclick=()=>$('fresh').hidden=true;
+$('fresh-go').onclick=async()=>{$('fresh-go').disabled=true;$('fresh-go').textContent='Refreshing…';await chain;while(busy)await new Promise(k=>setTimeout(k,100));location.reload()}}
 }
 </script>
 </body>
