@@ -29,7 +29,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:8px 18px;background:var(--panel)}
 .go{background:var(--jade);color:var(--deep);font-weight:600}
 input,select,textarea{width:100%;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
-input[type=date]{-webkit-appearance:none;appearance:none}input::-webkit-date-and-time-value{text-align:left}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 a{color:var(--link)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -64,7 +63,7 @@ h1{font-size:clamp(32px,8vw,46px);max-width:7em}
 
 <style>
 main{padding-top:16px}
-#inst{background:var(--panel);border-radius:20px;padding:14px 16px;margin-bottom:14px}#inst p{margin:0 0 10px}
+#inst,#hint{background:var(--panel);border-radius:20px;padding:14px 16px;margin-bottom:14px}#inst p,#hint p{margin:0 0 10px}
 .seg{display:flex;flex-wrap:wrap;background:var(--panel);border-radius:26px;padding:4px;gap:2px}
 .seg button{flex:1 0 auto;padding:6px 14px;font-size:15px;background:none;border-radius:20px}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
@@ -100,6 +99,7 @@ h2 span{color:var(--soft);font-size:17px}
 .board{background:var(--head);color:var(--onhead)}.board .sm{color:var(--softhead)}.board .acts button{background:var(--headline);color:var(--onhead)}
 </style>
 <main>
+<div id="hint" hidden><p></p><div class="acts"><button class="go" id="hint-go">Check them</button><button id="hint-no">Not now</button></div></div>
 <div id="inst" hidden><p></p><div class="acts"><button class="go" id="inst-go" hidden>Install</button><button id="inst-no">Got it</button></div></div>
 <div class="seg" id="stage" role="group" aria-label="Good for"></div>
 <section id="v-closet">
@@ -154,6 +154,7 @@ dialog::backdrop{background:#000b}
 .del{color:var(--bad)}
 .new{display:flex;gap:8px;margin-top:10px}.new input{flex:1}.new button{flex:none;background:var(--line)}
 .lay{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.lay .ph{width:48px;aspect-ratio:1;flex:none;border-radius:10px}.lay .ph em{font-size:13px;padding:2px}.lay>span:nth-child(2),.lay>input{flex:1;line-height:1.25}
+.pick{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.pick input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--jade)}.pick>span{flex:1;overflow-wrap:anywhere}.pick b{font-weight:600}
 .lay button{flex:none;width:44px;padding:0;display:grid;place-items:center}.lay button:disabled{opacity:.3}.lay svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lay .sure{width:auto;padding:0 12px;background:var(--bad);color:var(--onbad)}
 #o-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:46vh;overflow-y:auto}
 #o-picks button{padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;overflow:hidden;border:3px solid transparent;font-size:13px;line-height:1.2;padding-bottom:6px}
@@ -191,7 +192,8 @@ dialog::backdrop{background:#000b}
 <div><label class="l" for="i-colour">Colour</label><input id="i-colour" autocomplete="off"></div><div><label class="l" for="i-fabric">Material</label><input id="i-fabric" autocomplete="off" placeholder="100% linen"></div></div>
 <div><label class="l" for="i-tags">Your own tags</label><input id="i-tags" autocomplete="off" placeholder="work, comfy, needs mending"><span class="sm">Separate with commas. Search finds them.</span></div>
 <div class="two"><div><label class="l" for="i-price">Price</label><input id="i-price" autocomplete="off" placeholder="£30"></div><div><label class="l" for="i-link">Link</label><input id="i-link" autocomplete="off" inputmode="url" placeholder="Paste a link"></div></div>
-<div id="i-buy"><div class="two"><div><label class="l" for="i-from">Bought</label><select id="i-from"><option value="">Not logged</option><option value="used">Secondhand</option><option value="new">Retail</option></select></div><div><label class="l" for="i-bought">Date bought</label><input id="i-bought" type="date"></div></div><span class="sm" id="i-age"></span></div>
+<div id="i-buy" class="f" style="padding:0"><div><label class="l" for="i-from">Bought</label><select id="i-from"><option value="">Not logged</option><option value="used">Secondhand</option><option value="new">Retail</option></select></div>
+<div><div class="two"><div><label class="l" for="i-bm">Month bought</label><select id="i-bm"></select></div><div><label class="l" for="i-by">Year bought</label><select id="i-by"></select></div></div><span class="sm" id="i-age"></span></div></div>
 <div><label class="l" for="i-note">Notes</label><textarea id="i-note" rows="3"></textarea></div>
 <div id="i-more"><p class="sm" id="i-wears" style="margin:0 0 8px"></p><div class="acts"><button type="button" id="i-wore">Wore it today</button><a id="i-open" target="_blank" rel="noopener">Open link</a><button type="button" class="del" data-del>Remove</button></div></div>
 <p class="err" role="alert" hidden></p></div>
@@ -223,6 +225,11 @@ dialog::backdrop{background:#000b}
 <div id="s-found" hidden><p id="s-what" style="margin:12px 0 8px"></p><div class="acts"><button type="button" class="go" id="s-yes">Restore it</button><button type="button" id="s-no">Cancel</button></div></div></div>
 </div></form></dialog>
 
+<dialog id="d-fill" aria-labelledby="n-head"><form novalidate>
+<div class="top"><h2 id="n-head">From your notes</h2><button type="button" data-x>Close</button></div>
+<div class="f"><p style="margin:0">Untick anything that looks wrong. Your notes stay as they are, and details you’ve already logged won’t change.</p><div id="n-list"></div>
+<p class="err" role="alert" hidden></p></div>
+<div class="end"><button class="go">Fill in</button></div></form></dialog>
 <dialog id="d-board" aria-labelledby="b-head"><form novalidate>
 <div class="top"><h2 id="b-head">Add a board</h2><button type="button" data-x>Close</button></div>
 <div class="f">
@@ -302,8 +309,17 @@ const arr=v=>Array.isArray(v)?v:[];
 const today=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const nice=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
 const FROM={used:'Secondhand',new:'Retail'},from=d=>Object.hasOwn(FROM,d.from)?d.from:'';
-// How long something has been owned, in whole months. null when there's no usable date
-const months=s=>{if(!nice(s))return null;const[y,m,d]=s.split('-').map(Number),n=new Date(),t=(n.getFullYear()-y)*12+n.getMonth()+1-m-(n.getDate()<d?1:0);return s>today()?null:Math.max(0,t)};
+// Purchase dates are a month and a year, kept as 2025-02. ym() also reads a full date and gives '' for anything else
+const ym=s=>/^\d{4}-(0[1-9]|1[0-2])(-\d\d)?$/.test(s||'')?s.slice(0,7):'',MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const when=s=>ym(s)&&MON[+s.slice(5,7)-1]+' '+s.slice(0,4),thisMonth=()=>today().slice(0,7);
+// How long something has been owned, in months. null when there's no usable date
+const months=s=>{const a=ym(s),b=thisMonth();return!a||a>b?null:(b.slice(0,4)-a.slice(0,4))*12+(b.slice(5)-a.slice(5))};
+// Reads notes such as "purchased retail on 02/25"
+const noted=t=>{const m=/\b(?:purchased|bought)\b([^\n]{0,80})/i.exec(t||'');if(!m)return{};const w=m[1],v={};
+  if(/\bsecond[\s-]?hand\b/i.test(w))v.from='used';else if(/\bretail\b/i.test(w))v.from='new';
+  const x=/\b(?:on|in)\s+(\d{1,2})\/(\d{4}|\d\d)(?![\d/])/i.exec(w)||/(?:^|[^\d/])(\d{1,2})\/(\d{4}|\d\d)(?![\d/])/.exec(w);
+  if(x){const n=+thisMonth().slice(2,4),y=x[2].length===4?x[2]:+x[2]<=n?'20'+x[2]:+x[2]>=70?'19'+x[2]:'',b=ym(y+'-'+x[1].padStart(2,'0'));if(b&&b>='1950'&&b<=thisMonth())v.bought=b}return v};
+const gaps=d=>{const v=d.status==='wish'?{}:noted(d.note);if(from(d))delete v.from;if(ym(d.bought))delete v.bought;return v};
 const some=(n,w)=>n+' '+w+(n===1?'':'s');
 const owned=(s,brief)=>{const t=months(s);if(t===null)return'';const y=Math.floor(t/12),m=t%12;return!t?'under a month':!y?some(m,'month'):brief||!m?some(y,'year'):some(y,'year')+' and '+some(m,'month')};
 const press=(box,v)=>all('button',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));
@@ -326,17 +342,17 @@ function card(d){return `<button class="card" data-item="${esc(d.id)}"><span cla
 function draw(){
   all('main>section').forEach(s=>s.hidden=s.id!=='v-'+S.tab);
   all('nav button').forEach(b=>b.dataset.v===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('stage').hidden=S.tab!=='closet'&&S.tab!=='outfits';$('cust').hidden=!cfgReady;$('add').textContent=ADD[S.tab];$('add').hidden=!ready;
+  $('stage').hidden=S.tab!=='closet'&&S.tab!=='outfits';$('cust').hidden=!cfgReady;$('add').textContent=ADD[S.tab];$('add').hidden=!ready;hint();
   press($('stage'),S.stage);
   const own=D.items.filter(d=>d.status!=='wish'),wish=D.items.filter(d=>d.status==='wish');
   $('sum').textContent=ready?`${own.length} ${own.length===1?'piece':'pieces'}, ${D.outfits.length} ${D.outfits.length===1?'outfit':'outfits'}`:failed?stuck?'Still opening…':'Your closet didn’t open':'Opening your closet…';
   if(!ready){$('grid').innerHTML=`<p class="msg">${failed||'Fetching your clothes…'}</p>`;['outfits','boards','wish'].forEach(i=>$(i).innerHTML=`<p class="msg">${failed||'One moment…'}</p>`);return}
   const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),se=$('season').value,sh=$('show').value,so=$('sort').value;
-  const base=own.filter(d=>(!S.stage||arr(d.stage).includes(S.stage))&&(!se||!arr(d.seasons).length||arr(d.seasons).includes(se))&&(!sh||(sh.startsWith('by:')?from(d)===sh.slice(3):d.status===sh))&&q.every(w=>[d.name,d.brand,d.colour,d.fabric,d.note,FROM[from(d)],nice(d.bought),label('types',d.cat),...arr(d.stage).map(x=>label('stages',x)),...arr(d.tags)].join(' ').toLowerCase().includes(w)));
+  const base=own.filter(d=>(!S.stage||arr(d.stage).includes(S.stage))&&(!se||!arr(d.seasons).length||arr(d.seasons).includes(se))&&(!sh||(sh.startsWith('by:')?from(d)===sh.slice(3):d.status===sh))&&q.every(w=>[d.name,d.brand,d.colour,d.fabric,d.note,FROM[from(d)],when(d.bought),label('types',d.cat),...arr(d.stage).map(x=>label('stages',x)),...arr(d.tags)].join(' ').toLowerCase().includes(w)));
   const cats=[...cfg.types,{id:'?',name:'Unsorted'}],n=c=>base.filter(d=>catOf(d)===c).length;
   $('types').innerHTML=[{id:'',name:'Everything'},...cats].map(c=>[c,c.id?n(c.id):base.length]).filter(([c,k])=>c.id!=='?'||k).map(([c,k])=>`<button data-k="${esc(c.id)}" class="${k?'':'none'}" aria-pressed="${c.id===S.type}">${esc(c.name)} ${k}</button>`).join('');
   const list=base.filter(d=>!S.type||catOf(d)===S.type);
-  if(so==='new')list.sort((a,b)=>(b.added||0)-(a.added||0));else if(so==='least')list.sort((a,b)=>(a.wears||0)-(b.wears||0)||String(a.lastWorn||'').localeCompare(b.lastWorn||''));else if(so==='old')list.sort((a,b)=>(nice(a.bought)?a.bought:'9').localeCompare(nice(b.bought)?b.bought:'9')||String(a.name).localeCompare(b.name));else list.sort((a,b)=>String(a.name).localeCompare(b.name));
+  if(so==='new')list.sort((a,b)=>(b.added||0)-(a.added||0));else if(so==='least')list.sort((a,b)=>(a.wears||0)-(b.wears||0)||String(a.lastWorn||'').localeCompare(b.lastWorn||''));else if(so==='old')list.sort((a,b)=>(ym(a.bought)||'9').localeCompare(ym(b.bought)||'9')||String(a.name).localeCompare(b.name));else list.sort((a,b)=>String(a.name).localeCompare(b.name));
   $('grid').innerHTML=!list.length?`<p class="msg">${own.length?'Nothing here yet. Add a piece, or try a different filter.':'Your closet is empty. Tap “Add a piece” and start with what you’re wearing.'}</p>`:
     so==='type'&&!S.type?cats.map(c=>{const g=list.filter(d=>catOf(d)===c.id);return g.length?`<h2>${esc(c.name)} <span>${g.length}</span></h2><div class="grid">${g.map(card).join('')}</div>`:''}).join(''):`<h2>${esc(S.type==='?'?'Unsorted':label('types',S.type)||'Everything')} <span>${list.length}</span></h2><div class="grid">${list.map(card).join('')}</div>`;
   $('outfits').innerHTML=D.outfits.filter(o=>!S.stage||arr(o.stage).includes(S.stage)).map(o=>{const it=arr(o.items).map(i=>D.items.find(d=>d.id===i)).filter(Boolean),l=link(o.link);
@@ -354,19 +370,34 @@ const find=(k,id)=>D[k].find(d=>d.id===id);
 async function act(f,msg,back){if(busy)return;busy=true;try{await f();toast(msg,back)}catch(e){toast(why(e))}finally{busy=false}}
 
 const F={
-item:{read:()=>({name:$('i-name').value.trim(),cat:$('i-cat').value==='+'?'':$('i-cat').value,status:$('i-status').value,stage:getC('i-stage'),seasons:getC('i-seasons'),brand:$('i-brand').value.trim(),size:$('i-size').value.trim(),colour:$('i-colour').value.trim(),fabric:$('i-fabric').value.trim(),tags:$('i-tags').value.split(',').map(s=>s.trim()).filter(Boolean),price:$('i-price').value.trim(),from:$('i-from').value,bought:$('i-bought').value,link:link($('i-link').value),note:$('i-note').value.trim(),...(photo||{})}),
- fill(d,old){for(const k of['name','brand','size','colour','fabric','price','link','note'])$('i-'+k).value=d[k]||'';$('i-cat').value=label('types',d.cat)?d.cat:'';$('i-nt').hidden=true;$('i-ntn').value=$('i-nsn').value='';$('i-status').value=d.status||'wear';$('i-from').value=from(d);$('i-bought').value=nice(d.bought)?d.bought:'';$('i-bought').max=today();age();setC('i-stage',d.stage);setC('i-seasons',d.seasons);$('i-tags').value=arr(d.tags).join(', ');$('i-file').value='';$('i-up').textContent=assets?'':'Photos aren’t available here.';$('i-file').disabled=!assets;
+item:{read:()=>({name:$('i-name').value.trim(),cat:$('i-cat').value==='+'?'':$('i-cat').value,status:$('i-status').value,stage:getC('i-stage'),seasons:getC('i-seasons'),brand:$('i-brand').value.trim(),size:$('i-size').value.trim(),colour:$('i-colour').value.trim(),fabric:$('i-fabric').value.trim(),tags:$('i-tags').value.split(',').map(s=>s.trim()).filter(Boolean),price:$('i-price').value.trim(),from:$('i-from').value,bought:$('i-by').value||$('i-bm').value?$('i-by').value+'-'+$('i-bm').value:'',link:link($('i-link').value),note:$('i-note').value.trim(),...(photo||{})}),
+ fill(d,old){for(const k of['name','brand','size','colour','fabric','price','link','note'])$('i-'+k).value=d[k]||'';$('i-cat').value=label('types',d.cat)?d.cat:'';$('i-nt').hidden=true;$('i-ntn').value=$('i-nsn').value='';$('i-status').value=d.status||'wear';$('i-from').value=from(d);setYm(ym(d.bought));age();setC('i-stage',d.stage);setC('i-seasons',d.seasons);$('i-tags').value=arr(d.tags).join(', ');$('i-file').value='';$('i-up').textContent=assets?'':'Photos aren’t available here.';$('i-file').disabled=!assets;
   $('i-ph').innerHTML=pic(d.name||src(d)?d:{name:'No photo yet'});$('i-head').textContent=old?'Edit piece':d.status==='wish'?'Add a wish':'Add a piece';$('i-more').hidden=!old;$('i-wore').hidden=d.status==='wish';
   $('i-wears').textContent=d.wears?`Worn ${d.wears} ${d.wears===1?'time':'times'}, last on ${nice(d.lastWorn)}`:'No wears logged yet';const l=link(d.link);$('i-open').hidden=!l;if(l)$('i-open').href=l},
- check:d=>!d.name?'Give it a name first.':d.bought>today()?'That purchase date is in the future.':''},
+ check:d=>!d.name?'Give it a name first.':d.bought&&d.status!=='wish'&&!ym(d.bought)?'Choose both a month and a year for when you bought it, or leave both blank.':ym(d.bought)>thisMonth()?'That purchase date is in the future.':''},
 outfit:{read:()=>({name:$('o-name').value.trim(),stage:getC('o-stage'),items:[...picks],link:link($('o-link').value),note:$('o-note').value.trim()}),
  fill(d,old){for(const k of['name','link','note'])$('o-'+k).value=d[k]||'';setC('o-stage',d.stage);picks=arr(d.items).filter(i=>find('items',i));pt='';$('o-find').value='';$('o-head').textContent=old?'Edit outfit':'New outfit';drawPicks()},
  check:d=>!d.name?'Give it a name first.':d.items.length?'':'Choose at least one piece.'},
 board:{read:()=>({name:$('b-name').value.trim()||'Pinterest board',link:link($('b-link').value),note:$('b-note').value.trim()}),
  fill(d,old){for(const k of['name','link','note'])$('b-'+k).value=d[k]||'';$('b-head').textContent=old?'Edit board':'Add a board'},
  check:d=>d.link?'':'Paste the board’s link first.'}};
-function age(){$('i-buy').hidden=$('i-status').value==='wish';const t=owned($('i-bought').value);$('i-age').textContent=t?'Owned for '+t+'.':''}
-$('i-bought').oninput=$('i-status').onchange=age;
+function age(){$('i-buy').hidden=$('i-status').value==='wish';const t=owned($('i-by').value+'-'+$('i-bm').value);$('i-age').textContent=t?'Owned for '+t+'.':''}
+$('i-bm').onchange=$('i-by').onchange=$('i-status').onchange=age;
+$('i-bm').innerHTML='<option value="">Month</option>'+MON.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
+function setYm(v){const y=+today().slice(0,4),old=+v.slice(0,4)||y,l=[];for(let i=Math.max(y,old);i>=Math.min(1950,old);i--)l.push(i);$('i-by').innerHTML='<option value="">Year</option>'+l.map(i=>`<option>${i}</option>`).join('');$('i-by').value=v.slice(0,4);$('i-bm').value=v.slice(5)}
+// Offers to fill in purchase details the notes already mention. Nothing changes until the person checks the list.
+let later=false;const skipped=()=>{try{return arr(JSON.parse(localStorage.getItem('closet-skip')))}catch{return[]}},due=()=>{const no=skipped();return D.items.filter(d=>!no.includes(d.id)&&Object.keys(gaps(d)).length)};
+function hint(){const n=ready&&!later&&S.tab==='closet'?due().length:0;$('hint').hidden=!n;if(n)$('hint').firstElementChild.textContent=`${n===1?'One piece has':n+' pieces have'} purchase details in the notes. Want to fill them in?`}
+$('hint-no').onclick=()=>{later=true;hint()};
+$('hint-go').onclick=()=>{cur={kind:'fill',id:null};$('n-list').innerHTML=due().sort((a,b)=>String(a.name).localeCompare(b.name)).map(d=>{const v=gaps(d);return `<label class="pick"><input type="checkbox" value="${esc(d.id)}" checked><span><b>${esc(d.name)}</b><br>${esc([FROM[v.from],when(v.bought)].filter(Boolean).join(', '))}<span class="sm">${esc(d.note)}</span></span></label>`}).join('');
+  $('d-fill').querySelector('.err').hidden=true;fillN();$('d-fill').showModal();$('d-fill').scrollTop=0};
+function fillN(){const n=all('#n-list :checked').length;$('d-fill').querySelector('.end .go').textContent=n?'Fill in '+some(n,'piece'):'Skip these'}
+$('n-list').onchange=fillN;
+$('d-fill').querySelector('form').onsubmit=async e=>{e.preventDefault();if(busy)return;const er=$('d-fill').querySelector('.err'),box=all('#n-list input'),old=[],w=[];
+  for(const b of box)if(b.checked){const d=find('items',b.value),v=d?gaps(d):{};if(Object.keys(v).length){const{id,...x}=d;old.push(['items/'+id,x]);w.push(['items/'+id,{...x,...v}])}}
+  const no=box.filter(b=>!b.checked).map(b=>b.value);busy=true;
+  try{if(w.length)await db.write(w);if(no.length)try{localStorage.setItem('closet-skip',JSON.stringify([...new Set([...skipped(),...no])]))}catch{}shut();hint();if(w.length)toast(some(w.length,'piece')+' filled in',()=>db.write(old))}
+  catch(x){er.textContent=why(x);er.hidden=false}finally{busy=false}};
 function drawPicks(){const w=$('o-find').value.trim().toLowerCase(),av=D.items.filter(d=>d.status!=='go'||picks.includes(d.id));
   $('o-types').innerHTML=[{id:'',name:'All'},...cfg.types,{id:'?',name:'Unsorted'}].filter(c=>!c.id||av.some(d=>catOf(d)===c.id)).map(c=>`<button type="button" data-k="${esc(c.id)}" aria-pressed="${c.id===pt}">${esc(c.name)}</button>`).join('');
   $('o-picks').innerHTML=av.filter(d=>(!pt||catOf(d)===pt)&&[d.name,label('types',d.cat),d.colour,d.brand].join(' ').toLowerCase().includes(w)).sort((a,b)=>rank(a)-rank(b)).map(d=>`<button type="button" data-p="${esc(d.id)}" aria-pressed="${picks.includes(d.id)}"><span class="ph">${pic(d)}</span>${esc(d.name)}</button>`).join('')||'<p class="sm">Nothing matches.</p>';drawLay()}
@@ -378,6 +409,7 @@ const shut=()=>{all('dialog[open]').forEach(d=>d.close());cur=null};
 
 all('dialog').forEach(g=>{g.addEventListener('close',()=>{cur=null;photo=null});
  g.querySelector('[data-x]').onclick=shut;
+ if(g.id==='d-fill')return;
  if(g.id==='d-set'){g.querySelector('form').onsubmit=e=>e.preventDefault();return}
  g.querySelector('form').onsubmit=async e=>{e.preventDefault();if(busy||!cur)return;const mine=cur,{kind,id}=cur,k=NAMES[kind];let v=F[kind].read();const bad=F[kind].check(v),er=g.querySelector('.err'),b=g.querySelector('.end .go');
   if(bad){er.textContent=bad;er.hidden=false;er.scrollIntoView({block:'center'});return}
@@ -393,7 +425,7 @@ const unwear=old=>async()=>{for(const d of old)if(d.status!=='wish')await db.doc
 $('i-wore').onclick=()=>{const d=find('items',cur.id);shut();act(()=>wear([d.id]),'Logged a wear',unwear([d]))};
 document.querySelector('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;
   if('again'in t)location.reload();else if(t.item)open('item',t.item);else if(t.outfit)open('outfit',t.outfit);else if(t.board)open('board',t.board);
-  else if(t.got){const d=find('items',t.got),w=twin(d);if(w&&!t.sure){t.sure=1;b.textContent='Add it anyway';toast(`You already have “${w.name}” in your closet.`,()=>db.doc('items/'+d.id).delete(),'Clear wish','Wish cleared');return}act(()=>put('items',d.id,{...d,status:'wear',bought:d.bought||today()}),d.name+' is in your closet',()=>put('items',d.id,d))}
+  else if(t.got){const d=find('items',t.got),w=twin(d);if(w&&!t.sure){t.sure=1;b.textContent='Add it anyway';toast(`You already have “${w.name}” in your closet.`,()=>db.doc('items/'+d.id).delete(),'Clear wish','Wish cleared');return}act(()=>put('items',d.id,{...d,status:'wear',bought:ym(d.bought)||thisMonth()}),d.name+' is in your closet',()=>put('items',d.id,d))}
   else if(t.wear){const o=find('outfits',t.wear),ds=arr(o.items).map(i=>find('items',i)).filter(Boolean);act(()=>wear(ds.map(d=>d.id)),'Logged the whole outfit',unwear(ds))}
   else if(b.closest('#stage')){S.stage=t.k;draw()}else if(b.closest('#types')){S.type=t.k;const x=$('types').scrollLeft;draw();$('types').scrollLeft=x}};
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.v;draw();scrollTo(0,0)}};
@@ -423,7 +455,7 @@ async function makeBackup(tell){const items=D.items,ph={};let n=0,miss=0;for(con
   const data=JSON.stringify({saved:today(),settings:cfg,items,outfits:D.outfits,boards:D.boards,header:head}).replace(/</g,'\\u003c');
   const nm=i=>items.find(d=>d.id===i)?.name,line=(a,b)=>b?`<br>${a}: ${esc(b)}`:'';
   const html=`<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(cfg.title)} backup</title><style>body{margin:0;padding:20px 16px;background:${T.bg};color:${T.ink};font:16px/1.5 system-ui,sans-serif}h1,h2{font-family:Georgia,serif;font-weight:400}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}img{width:100%;border-radius:14px;display:block;margin-bottom:6px}article{font-size:14px;overflow-wrap:anywhere}b{font-size:16px}a{color:inherit}</style><h1>${esc(cfg.title)}</h1><p>Backup saved ${nice(today())}. ${items.length} pieces. To bring everything back, open the app, tap Customise, then Restore from a file.</p>`+
-   [...cfg.types,{id:'?',name:'Unsorted'}].map(c=>{const g=items.filter(d=>catOf(d)===c.id);return g.length?`<h2>${esc(c.name)}</h2><main>${g.map(d=>`<article>${ph[d.id]?`<img alt="" src="${ph[d.id]}" data-piece="${esc(d.id)}">`:''}<b>${esc(d.name)}</b>${d.status==='wish'?'<br>Wishlist':STATUS[d.status]?'<br>'+STATUS[d.status]:''}${line('Brand',d.brand)}${line('Colour',d.colour)}${line('Material',d.fabric)}${line('Size',d.size)}${line('Seasons',arr(d.seasons).join(', '))}${line('Good for',arr(d.stage).map(x=>label('stages',x)).filter(Boolean).join(', '))}${line('Price',d.price)}${line('Bought',FROM[from(d)])}${line('Date bought',nice(d.bought))}${line('Notes',d.note)}</article>`).join('')}</main>`:''}).join('')+
+   [...cfg.types,{id:'?',name:'Unsorted'}].map(c=>{const g=items.filter(d=>catOf(d)===c.id);return g.length?`<h2>${esc(c.name)}</h2><main>${g.map(d=>`<article>${ph[d.id]?`<img alt="" src="${ph[d.id]}" data-piece="${esc(d.id)}">`:''}<b>${esc(d.name)}</b>${d.status==='wish'?'<br>Wishlist':STATUS[d.status]?'<br>'+STATUS[d.status]:''}${line('Brand',d.brand)}${line('Colour',d.colour)}${line('Material',d.fabric)}${line('Size',d.size)}${line('Seasons',arr(d.seasons).join(', '))}${line('Good for',arr(d.stage).map(x=>label('stages',x)).filter(Boolean).join(', '))}${line('Price',d.price)}${line('Bought',FROM[from(d)])}${line('Date bought',when(d.bought))}${line('Notes',d.note)}</article>`).join('')}</main>`:''}).join('')+
    `<h2>Outfits</h2>${D.outfits.map(o=>`<p><b>${esc(o.name)}</b><br>${esc(arr(o.items).map(nm).filter(Boolean).join(', '))}${line('Notes',o.note)}</p>`).join('')||'<p>None yet.</p>'}<h2>Boards</h2>${D.boards.map(b=>`<p><b>${esc(b.name)}</b><br>${esc(b.link)}</p>`).join('')||'<p>None yet.</p>'}<script type="application/json" id="closet-data">${data}<\/script></html>`;
   return {html,miss}}
 const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
